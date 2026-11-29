@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+
+{% block title %}SOW {{ sow.sow_number }}{% endblock %}
+
+{% block content %}
+
+<!-- Phase colour constants (inline style tokens) -->
+<style>
+  .phase-strip { --ph-bg:#3a1a1a; --ph-border:#ef4444; --ph-color:#f87171; }
+  .phase-mep   { --ph-bg:#0f1f3a; --ph-border:#3b82f6; --ph-color:#60a5fa; }
+  .phase-dry   { --ph-bg:#1e1e1e; --ph-border:#9ca3af; --ph-color:#d1d5db; }
+  .phase-join  { --ph-bg:#2a1a0a; --ph-border:#b45309; --ph-color:#f59e0b; }
+  .phase-snag  { --ph-bg:#0a2a1a; --ph-border:#16a34a; --ph-color:#4ade80; }
+  .phase-header {
+    padding:.75rem 1rem;
+    background:var(--ph-bg);
+    border-left:4px solid var(--ph-border);
+    color:var(--ph-color);
+    font-family:var(--font-mono);
+    font-weight:700;
+    font-size:.88rem;
+    letter-spacing:.05em;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    user-select:none;
+  }
+  .phase-header:hover { filter: brightness(1.1); }
+  .phase-body { display:block; }
+  .phase-body.collapsed { display:none; }
+  .phase-toggle-icon { transition: transform .2s; }
+  .phase-toggle-icon.open { transform: rotate(180deg); }
+</style>
+
+<!-- ─── Page Header ───────────────────────────────────────────────────────── -->
+<div class="page-header d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h1 class="page-title">Schedule of Works — 5 Phase WBS</h1>
+    <p style="color:var(--text-secondary);margin-top:.35rem;">
+      <span style="font-family:var(--font-mono);color:var(--sei-gold);">{{ sow.sow_number }}</span>
+    </p>
+  </div>
+  <a href="{% url 'crm:schedule_list' %}" class="btn btn-outline">
+    <i class="bi bi-arrow-left me-1"></i> Back to Schedules
+  </a>
+</div>
+
+<!-- ─── SOW Summary ───────────────────────────────────────────────────────── -->
+<div class="sei-panel mb-4">
+  <div class="panel-header">
+    <h2 class="panel-title">Programme Overview</h2>
+  </div>
+  <div class="p-4">
+    <div class="row g-4">
+      <div class="col-sm-6 col-lg-3">
+        <p style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem;">SOW Reference</p>
+        <p style="font-family:var(--font-mono);color:var(--sei-gold);font-weight:700;margin:0;">{{ sow.sow_number }}</p>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <p style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem;">Linked Opportunity</p>
+        {% if sow.opportunity %}
+        <a href="{% url 'crm:opportunity_detail' sow.opportunity.id %}"
+           style="font-family:var(--font-mono);color:var(--text-secondary);text-decoration:none;font-size:.9rem;">
+          {{ sow.opportunity.opp_number }}
+        </a>
+        {% else %}<span style="color:var(--text-muted);">—</span>{% endif %}
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <p style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem;">Client</p>
+        {% if sow.client %}
+        <a href="{% url 'crm:client_detail' sow.client.id %}" style="color:var(--text-primary);text-decoration:none;">
+          {{ sow.client.brand_name }}
+        </a>
+        {% else %}<span style="color:var(--text-muted);">—</span>{% endif %}
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <p style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem;">Programme Dates</p>
+        <p style="color:var(--text-secondary);font-family:var(--font-mono);font-size:.85rem;margin:0;">
+          {{ sow.start_date|date:"d M Y"|default:"TBC" }}
+          <span style="color:var(--text-muted);"> → </span>
+          {{ sow.end_date|date:"d M Y"|default:"TBC" }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Overall Progress ─────────────────────────────────────────────────── -->
+{% with total_items=items|length %}
+{% if total_items > 0 %}
+<div class="sei-panel mb-4">
+  <div class="panel-header">
+    <h2 class="panel-title">Overall Progress</h2>
+  </div>
+  <div class="p-4">
+    {% with completed=items|dictsort:"status" %}
+    {# Count completed via template tag workaround #}
+    {% endwith %}
+    <div class="d-flex align-items-center gap-3 mb-2">
+      <span style="color:var(--text-secondary);font-size:.875rem;">
+        {{ items|length }} total work items across 5 phases
+      </span>
+    </div>
+    <!-- Progress bar: we calculate using a custom approach via counting in template -->
+    <div style="background:var(--bg-card);border-radius:99px;height:12px;border:1px solid var(--border-subtle);overflow:hidden;">
+      {% with completed_count=0 %}
+      {# Django template cannot do arithmetic; render via JS below #}
+      <div id="progress-bar-fill"
+           style="height:100%;width:0%;background:linear-gradient(90deg,var(--sei-gold),#4ade80);border-radius:99px;transition:width .6s ease;">
+      </div>
+      {% endwith %}
+    </div>
+    <div id="progress-label" style="color:var(--text-muted);font-size:.78rem;margin-top:.4rem;font-family:var(--font-mono);">
+      Calculating…
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- ─── Phase Sections ────────────────────────────────────────────────────── -->
+
+{% for item in items %}
+  {% if forloop.first %}
+  <script>
+  // Collect all items for progress calculation
+  window._sowItems = window._sowItems || [];
+  </script>
+  {% endif %}
+  <script>window._sowItems.push("{{ item.status }}");</script>
+{% endfor %}
+
+{# Phase 1 — Demolition & Strip-Out #}
+{% with phase_key="PHASE_1_STRIP_OUT" %}
+{% include "crm/schedules/_phase_section.html" with phase_class="phase-strip" phase_label="Phase 1 — Demolition & Strip-Out" items=items phase=phase_key %}
+{% endwith %}
+
+{# Phase 2 — MEP Rough-In #}
+{% include "crm/schedules/_phase_section.html" with phase_class="phase-mep" phase_label="Phase 2 — MEP Rough-In (M&E + Plumbing)" items=items phase="PHASE_2_MEP_ROUGH" %}
+
+{# Phase 3 — Drylining & Finishes #}
+{% include "crm/schedules/_phase_section.html" with phase_class="phase-dry" phase_label="Phase 3 — Drylining & Finishes" items=items phase="PHASE_3_DRYLINING" %}
+
+{# Phase 4 — Joinery Fit-Out #}
+{% include "crm/schedules/_phase_section.html" with phase_class="phase-join" phase_label="Phase 4 — Joinery Fit-Out" items=items phase="PHASE_4_JOINERY_FIT" %}
+
+{# Phase 5 — Snagging & Handover #}
+{% include "crm/schedules/_phase_section.html" with phase_class="phase-snag" phase_label="Phase 5 — Snagging & Handover" items=items phase="PHASE_5_SNAGGING" %}
+
+
+<!-- Fallback: render all items in a single table if sub-templates are not available -->
+{% if not items %}
+<div class="sei-panel">
+  <div class="text-center py-5" style="color:var(--text-muted);">
+    <i class="bi bi-calendar3" style="font-size:3rem;opacity:.4;"></i>
+    <p class="mt-3 mb-1" style="color:var(--text-secondary);font-size:1.05rem;">No work items on this schedule yet</p>
+    <p style="font-size:.875rem;">Add items to build the 5-phase WBS programme.</p>
+  </div>
+</div>
+{% endif %}
+
+<!-- Inline Phase Rendering (no sub-template dependency) -->
+{% regroup items by phase as phase_groups %}
+{% if phase_groups %}
+<div class="mt-4">
+{% for group in phase_groups %}
+  {% with ph=group.grouper %}
+  <div class="sei-panel mb-3" style="overflow:hidden;">
+
+    <!-- Phase header -->
+    {% if ph == 'PHASE_1_STRIP_OUT' %}
+      <div class="phase-header phase-strip" onclick="togglePhase(this)">
+    {% elif ph == 'PHASE_2_MEP_ROUGH' %}
+      <div class="phase-header phase-mep" onclick="togglePhase(this)">
+    {% elif ph == 'PHASE_3_DRYLINING' %}
+      <div class="phase-header phase-dry" onclick="togglePhase(this)">
+    {% elif ph == 'PHASE_4_JOINERY_FIT' %}
+      <div class="phase-header phase-join" onclick="togglePhase(this)">
+    {% elif ph == 'PHASE_5_SNAGGING' %}
+      <div class="phase-header phase-snag" onclick="togglePhase(this)">
+    {% else %}
+      <div class="phase-header" onclick="togglePhase(this)">
+    {% endif %}
+        <span>
+          <i class="bi bi-layers me-2"></i>
+          {% for item in group.list %}{% if forloop.first %}{{ item.get_phase_display|default:ph }}{% endif %}{% endfor %}
+          <span style="font-weight:400;opacity:.7;margin-left:.75rem;">{{ group.list|length }} item{{ group.list|length|pluralize }}</span>
+        </span>
+        <i class="bi bi-chevron-down phase-toggle-icon open"></i>
+    </div>
+
+    <!-- Phase items table -->
+    <div class="phase-body">
+      <div class="table-responsive">
+        <table class="sei-table w-100" style="margin:0;">
+          <thead>
+            <tr>
+              <th>Trade</th>
+              <th>Description</th>
+              <th>Start</th>
+              <th>End</th>
+              <th class="text-center">Duration</th>
+              <th>Assigned Team</th>
+              <th class="text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in group.list %}
+            <tr>
+              <td style="color:var(--sei-gold);font-family:var(--font-mono);font-size:.82rem;">{{ item.trade|default:"—" }}</td>
+              <td style="color:var(--text-primary);">{{ item.description|default:"—" }}</td>
+              <td style="font-family:var(--font-mono);color:var(--text-secondary);font-size:.82rem;">
+                {{ item.start_date|date:"d M"|default:"TBC" }}
+              </td>
+              <td style="font-family:var(--font-mono);color:var(--text-secondary);font-size:.82rem;">
+                {{ item.end_date|date:"d M"|default:"TBC" }}
+              </td>
+              <td class="text-center" style="font-family:var(--font-mono);color:var(--text-muted);font-size:.82rem;">
+                {% if item.duration_days %}{{ item.duration_days }}d{% else %}—{% endif %}
+              </td>
+              <td style="color:var(--text-secondary);font-size:.875rem;">{{ item.assigned_team|default:"—" }}</td>
+              <td class="text-center">
+                {% if item.status == 'NOT_STARTED' %}
+                  <span class="badge" style="background:var(--bg-card);color:var(--text-muted);border:1px solid var(--border-subtle);font-size:.72rem;">Not Started</span>
+                {% elif item.status == 'IN_PROGRESS' %}
+                  <span class="badge" style="background:#0f2a3a;color:#60a5fa;border:1px solid #60a5fa;font-size:.72rem;">In Progress</span>
+                {% elif item.status == 'COMPLETED' %}
+                  <span class="badge" style="background:#1a3a1a;color:#4ade80;border:1px solid #4ade80;font-size:.72rem;">Completed</span>
+                {% elif item.status == 'DELAYED' %}
+                  <span class="badge" style="background:#3a1a1a;color:#f87171;border:1px solid #f87171;font-size:.72rem;">Delayed</span>
+                {% else %}
+                  <span class="badge" style="color:var(--text-muted);font-size:.72rem;">{{ item.status }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% if item.notes %}
+            <tr>
+              <td colspan="7" style="padding:.35rem 1rem .6rem;color:var(--text-muted);font-size:.78rem;font-style:italic;border-top:none;">
+                <i class="bi bi-chat-left-text me-1"></i>{{ item.notes }}
+              </td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div><!-- /phase-body -->
+  </div><!-- /sei-panel -->
+  {% endwith %}
+{% endfor %}
+</div>
+{% endif %}
+
+<!-- Progress calculation script -->
+<script>
+(function () {
+  var items = window._sowItems || [];
+  if (!items.length) return;
+  var completed = items.filter(function(s){ return s === 'COMPLETED'; }).length;
+  var pct = Math.round((completed / items.length) * 100);
+  var bar = document.getElementById('progress-bar-fill');
+  var lbl = document.getElementById('progress-label');
+  if (bar) bar.style.width = pct + '%';
+  if (lbl) lbl.textContent = completed + ' of ' + items.length + ' items completed (' + pct + '%)';
+})();
+
+function togglePhase(header) {
+  var body = header.nextElementSibling;
+  var icon = header.querySelector('.phase-toggle-icon');
+  if (!body) return;
+  if (body.classList.contains('collapsed')) {
+    body.classList.remove('collapsed');
+    icon && icon.classList.add('open');
+  } else {
+    body.classList.add('collapsed');
+    icon && icon.classList.remove('open');
+  }
+}
+</script>
+{% endblock %}

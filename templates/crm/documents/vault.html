@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+
+{% block title %}Document Vault{% endblock %}
+
+{% block page_title %}Document Intelligence Vault{% endblock %}
+
+{% block content %}
+
+{# ── Category Filter + Upload Trigger Row ─────────────────────────────────── #}
+<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+
+  {# Category filter buttons #}
+  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+    <a href="?cat=" class="btn btn-sm {% if not selected_cat %}btn-sei{% else %}btn-outline{% endif %}">
+      All Documents
+    </a>
+    {% for code, label in categories %}
+    <a href="?cat={{ code }}" class="btn btn-sm {% if selected_cat == code %}btn-sei{% else %}btn-outline{% endif %}">
+      {{ label }}
+    </a>
+    {% endfor %}
+  </div>
+
+  {# Upload trigger #}
+  <button class="btn btn-sei btn-sm" onclick="toggleUploadForm()">⬆ Upload Document</button>
+
+</div>
+
+{# ── Upload Form Panel (hidden by default) ────────────────────────────────── #}
+<div id="upload-form-panel" style="display:none; margin-bottom:24px;">
+  <div class="sei-panel">
+    <div class="panel-header">
+      <span class="panel-title">Upload New Document</span>
+    </div>
+    <div style="padding:20px;">
+      <form method="POST" action="{% url 'crm:document_vault' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+
+          <div class="form-group">
+            <label class="form-label" for="id_title">Document Title</label>
+            <input type="text" id="id_title" name="title" class="form-control" placeholder="e.g. Gate 1 Drawing Package" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="id_category">Category</label>
+            <select id="id_category" name="category" class="form-control">
+              {% for code, label in categories %}
+              <option value="{{ code }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="id_client">Client <span style="color:var(--text-muted);">(optional)</span></label>
+            <select id="id_client" name="client" class="form-control">
+              <option value="">— None —</option>
+              {% for client in clients %}
+              <option value="{{ client.id }}">{{ client.brand_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="id_opportunity">Opportunity <span style="color:var(--text-muted);">(optional)</span></label>
+            <select id="id_opportunity" name="opportunity" class="form-control">
+              <option value="">— None —</option>
+              {% for opp in opportunities %}
+              <option value="{{ opp.id }}">{{ opp.opp_number }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-group" style="margin-bottom:20px;">
+          <label class="form-label" for="id_file">File</label>
+          <input type="file" id="id_file" name="file" class="form-control" required>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button type="submit" class="btn btn-sei btn-sm">Upload</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleUploadForm()">Cancel</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+{# ── Document Vault Table ─────────────────────────────────────────────────── #}
+<div class="sei-panel">
+  <div class="panel-header">
+    <span class="panel-title">
+      Vault Documents
+      {% if documents %}
+        <span style="margin-left:8px; color:var(--text-muted); font-weight:400; font-size:13px;">{{ documents|length }} file{{ documents|length|pluralize }}</span>
+      {% endif %}
+    </span>
+  </div>
+
+  {% if documents %}
+  <div style="overflow-x:auto;">
+    <table class="sei-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Category</th>
+          <th>File Name</th>
+          <th>File Size</th>
+          <th>Client</th>
+          <th>Opportunity</th>
+          <th>Uploaded By</th>
+          <th>Date</th>
+          <th>Download</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in documents %}
+        <tr>
+
+          {# Title #}
+          <td style="font-weight:600; color:var(--text-primary);">{{ doc.title }}</td>
+
+          {# Category badge #}
+          <td>
+            {% if doc.category == 'DRAWING_CAD' %}
+              <span class="badge" style="background:rgba(59,130,246,0.15); color:#3b82f6; border:1px solid rgba(59,130,246,0.3);">Drawing / CAD</span>
+            {% elif doc.category == 'TENDER_ESTIMATE' %}
+              <span class="badge" style="background:rgba(245,183,0,0.15); color:var(--sei-gold); border:1px solid rgba(245,183,0,0.3);">Tender / Estimate</span>
+            {% elif doc.category == 'QUOTATION' %}
+              <span class="badge" style="background:rgba(34,197,94,0.15); color:#22c55e; border:1px solid rgba(34,197,94,0.3);">Quotation</span>
+            {% elif doc.category == 'CONTRACT' %}
+              <span class="badge" style="background:rgba(239,68,68,0.15); color:#ef4444; border:1px solid rgba(239,68,68,0.3);">Contract</span>
+            {% elif doc.category == 'SURVEY_REPORT' %}
+              <span class="badge" style="background:rgba(168,85,247,0.15); color:#a855f7; border:1px solid rgba(168,85,247,0.3);">Survey / Report</span>
+            {% elif doc.category == 'SITE_PHOTO' %}
+              <span class="badge" style="background:rgba(249,115,22,0.15); color:#f97316; border:1px solid rgba(249,115,22,0.3);">Site Photo</span>
+            {% else %}
+              <span class="badge" style="background:rgba(148,163,184,0.15); color:#94a3b8; border:1px solid rgba(148,163,184,0.3);">Other</span>
+            {% endif %}
+          </td>
+
+          {# File Name #}
+          <td class="table-code">{{ doc.file_name }}</td>
+
+          {# File Size in KB #}
+          <td style="color:var(--text-secondary);">{{ doc.file_size_bytes|divisibleby:1024 }}{% widthratio doc.file_size_bytes 1024 1 %} KB</td>
+
+          {# Client #}
+          <td>
+            {% if doc.client %}
+              <a href="{% url 'crm:client_detail' doc.client.id %}" style="color:var(--sei-gold); text-decoration:none;">{{ doc.client.brand_name }}</a>
+            {% else %}
+              <span style="color:var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+
+          {# Opportunity #}
+          <td>
+            {% if doc.opportunity %}
+              <a href="{% url 'crm:opportunity_detail' doc.opportunity.id %}" style="color:var(--blueprint-blue); text-decoration:none;" class="table-code">{{ doc.opportunity.opp_number }}</a>
+            {% else %}
+              <span style="color:var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+
+          {# Uploaded By #}
+          <td style="color:var(--text-secondary);">{{ doc.uploaded_by }}</td>
+
+          {# Date #}
+          <td style="color:var(--text-muted); font-family:var(--font-mono); font-size:12px;">{{ doc.created_at|date:"d M Y" }}</td>
+
+          {# Download #}
+          <td>
+            <a href="{{ doc.file.url }}" download class="btn btn-xs btn-outline">⬇ Download</a>
+          </td>
+
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  {# Empty state #}
+  <div style="padding:60px 20px; text-align:center;">
+    <div style="font-size:48px; margin-bottom:16px; opacity:0.4;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
+    <p style="color:var(--text-secondary); font-size:15px; margin-bottom:8px;">No documents found</p>
+    <p style="color:var(--text-muted); font-size:13px;">
+      {% if selected_cat %}
+        No documents in this category. <a href="?" style="color:var(--sei-gold);">View all documents</a> or upload one above.
+      {% else %}
+        Upload your first document using the button above.
+      {% endif %}
+    </p>
+  </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleUploadForm() {
+    const f = document.getElementById('upload-form-panel');
+    f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

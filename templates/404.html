@@ -1,0 +1,26 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 — Page Not Found | South Eastern Interiors UK</title>
+    <link rel="stylesheet" href="{% static 'css/sei_atelier.css' %}">
+</head>
+<body style="display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px;">
+    <div class="sei-panel" style="max-width:520px; width:100%; text-align:center; padding:42px 32px; border-top:4px solid var(--sei-gold);">
+        <div style="width:56px; height:56px; margin:0 auto 18px; border-radius:14px; background:var(--sei-gold-subtle); color:var(--sei-gold); display:flex; align-items:center; justify-content:center;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:12px; color:var(--sei-gold); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px;">Error 404</div>
+        <h1 style="font-size:24px; font-weight:800; color:var(--text-primary); margin-bottom:10px;">Drawing / Record Not Found</h1>
+        <p style="font-size:13.5px; color:var(--text-secondary); line-height:1.6; margin-bottom:26px;">
+            The requested page or CRM record does not exist or may have been archived.
+        </p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <a href="/" class="btn btn-sei btn-sm">Return to Dashboard</a>
+            <a href="/login/" class="btn btn-outline btn-sm">Sign In</a>
+        </div>
+    </div>
+</body>
+</html>

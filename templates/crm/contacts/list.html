@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Directory{% endblock %}
+
+{% block page_title %}Stakeholder &amp; Contact Directory{% endblock %}
+
+{% block content %}
+<div class="sei-panel">
+  <div class="panel-header">
+    <h2 class="panel-title" style="font-family: var(--font-mono); color: var(--sei-gold);">
+      Contact Directory
+    </h2>
+    <div class="d-flex align-items-center gap-2">
+      {# Search Form #}
+      <form method="GET" action="" class="d-flex align-items-center gap-2">
+        <input
+          type="text"
+          name="q"
+          value="{{ query|default:'' }}"
+          placeholder="Search contacts…"
+          class="form-control"
+          style="min-width: 240px; background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle);"
+        >
+        <button type="submit" class="btn btn-sei btn-sm">Search</button>
+        {% if query %}
+          <a href="{% url 'crm:contact_list' %}" class="btn btn-outline btn-sm">Clear</a>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+
+  {% if contacts %}
+  <div class="table-responsive">
+    <table class="sei-table">
+      <thead>
+        <tr>
+          <th style="color: var(--text-secondary);">Name</th>
+          <th style="color: var(--text-secondary);">Role / Title</th>
+          <th style="color: var(--text-secondary);">Email</th>
+          <th style="color: var(--text-secondary);">Phone</th>
+          <th style="color: var(--text-secondary);">Company / Brand</th>
+          <th style="color: var(--text-secondary); text-align: center;">Primary</th>
+          <th style="color: var(--text-secondary);">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for contact in contacts %}
+        <tr>
+          {# Name #}
+          <td>
+            <span style="font-weight: 600; color: var(--text-primary);">
+              {{ contact.first_name }} {{ contact.last_name }}
+            </span>
+          </td>
+
+          {# Role / Title #}
+          <td>
+            {% if contact.role %}
+              <span class="table-code" style="font-family: var(--font-mono); color: var(--text-muted); font-size: 0.82rem;">
+                {{ contact.role }}
+              </span>
+            {% else %}
+              <span style="color: var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+
+          {# Email #}
+          <td>
+            {% if contact.email %}
+              <a href="mailto:{{ contact.email }}"
+                 style="color: var(--sei-gold); text-decoration: none; font-family: var(--font-mono); font-size: 0.85rem;">
+                {{ contact.email }}
+              </a>
+            {% else %}
+              <span style="color: var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+
+          {# Phone #}
+          <td>
+            {% if contact.phone %}
+              <span style="color: var(--text-primary); font-family: var(--font-mono); font-size: 0.85rem;">
+                {{ contact.phone }}
+              </span>
+            {% else %}
+              <span style="color: var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+
+          {# Company / Brand #}
+          <td>
+            {% if contact.client %}
+              <a href="{% url 'crm:client_detail' contact.client.id %}"
+                 style="color: var(--sei-gold); text-decoration: none; font-weight: 500;">
+                {{ contact.client.brand_name }}
+              </a>
+            {% else %}
+              <span style="color: var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+
+          {# Primary Badge #}
+          <td style="text-align: center;">
+            {% if contact.is_primary %}
+              <span class="badge" style="background: var(--sei-gold); color: #000; font-size: 0.72rem; padding: 2px 8px; border-radius: 4px;">
+                Primary
+              </span>
+            {% else %}
+              <span style="color: var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+
+          {# Actions #}
+          <td>
+            {% if contact.client %}
+              <a href="{% url 'crm:client_detail' contact.client.id %}"
+                 class="btn btn-outline btn-xs"
+                 style="font-size: 0.75rem; padding: 2px 10px;">
+                View Client
+              </a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  {# Empty State #}
+  <div style="text-align: center; padding: 60px 20px; color: var(--text-muted);">
+    <div style="font-size: 2.5rem; margin-bottom: 12px; opacity: 0.4;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+    {% if query %}
+      <p style="font-size: 1rem; margin-bottom: 4px; color: var(--text-secondary);">
+        No contacts match <span style="color: var(--sei-gold);">"{{ query }}"</span>
+      </p>
+      <p style="font-size: 0.85rem;">Try a different search term or <a href="{% url 'crm:contact_list' %}" style="color: var(--sei-gold);">clear the filter</a>.</p>
+    {% else %}
+      <p style="font-size: 1rem; margin-bottom: 4px; color: var(--text-secondary);">No contacts found.</p>
+      <p style="font-size: 0.85rem;">Contacts added to clients will appear here.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

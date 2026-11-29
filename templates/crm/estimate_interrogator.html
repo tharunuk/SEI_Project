@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block title %}Estimate Interrogator{% endblock %}
+{% block page_title %}Estimate & Scope Risk Interrogator{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 28px;">
+    <!-- Upload & Parameter Form -->
+    <div class="sei-panel">
+        <div class="panel-header">
+            <div>
+                <div class="panel-title">
+                    <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span> Interrogate Cost Plan / Estimate
+                </div>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                    Azure OpenAI Scope Interrogation against commercial fit-out benchmarks
+                </p>
+            </div>
+            <span class="page-badge">Azure OpenAI Engine</span>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label">
+                    <span>Master Excel Cost Plan (.xlsx / .csv)</span>
+                    <span class="label-hint">Drop file or click below</span>
+                </label>
+                
+                <div class="file-dropzone" id="estimate-dropzone">
+                    <input type="file" name="estimate_file" accept=".xlsx, .xls, .csv" style="display: none;">
+                    <div class="dropzone-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+                    <div style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">
+                        Drag and drop your Excel tender sheet here
+                    </div>
+                    <div class="dropzone-filename" style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">
+                        Supports Bills of Quantities, Schedules of Works & Tender Plans (.xlsx, .csv)
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Spreadsheet Reference Label</label>
+                <div class="input-container">
+                    <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
+                    <input type="text" name="filename_label" value="SEI_Tender_Cost_Plan_Rev1.xlsx" class="form-control with-icon">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label class="form-label">Fit-Out Type</label>
+                    <select name="project_type" class="form-control">
+                        {% for code, label in project_types %}
+                        <option value="{{ code }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Usable Area (Sq Ft)</label>
+                    <div class="input-container">
+                        <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg></span>
+                        <input type="number" name="square_footage" value="1850" class="form-control with-icon" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Total Tender Value (£ GBP)</label>
+                <div class="input-container">
+                    <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                    <input type="number" step="1000" name="tender_value" value="195000" class="form-control with-icon" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-sei" style="width: 100%; justify-content: center; margin-top: 10px;">
+                <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> Run Scope & Risk Interrogation
+            </button>
+        </form>
+    </div>
+
+    <!-- Live Analysis Result -->
+    <div>
+        {% if analysis_result %}
+        <div class="sei-panel" style="border-left: 5px solid {% if analysis_result.risk_score < 35 %}var(--gate-pass){% elif analysis_result.risk_score < 65 %}var(--gate-alert){% else %}var(--gate-block){% endif %};">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">
+                        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span> Findings: {{ analysis_result.file_name }}
+                    </div>
+                    <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">
+                        Audited for {{ analysis_result.sqft }} sq ft {{ analysis_result.project_type }}
+                    </span>
+                </div>
+                <span class="gate-badge {% if analysis_result.risk_score < 35 %}pass{% elif analysis_result.risk_score < 65 %}alert{% else %}block{% endif %}" style="font-size: 14px; padding: 6px 14px;">
+                    Risk: {{ analysis_result.risk_score }}/100
+                </span>
+            </div>
+
+            <!-- Financial Estimates Breakdown -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px;">
+                <div style="background: var(--bg-surface); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                    <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">Joinery Workshop</div>
+                    <div style="font-size: 16px; font-weight: 800; color: var(--sei-gold); font-family: var(--font-mono);">£{{ analysis_result.breakdown.joinery_bespoke_subtotal|floatformat:0 }}</div>
+                </div>
+                <div style="background: var(--bg-surface); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                    <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">MEP Engineering</div>
+                    <div style="font-size: 16px; font-weight: 800; color: var(--blueprint-blue); font-family: var(--font-mono);">£{{ analysis_result.breakdown.mep_hvac_subtotal|floatformat:0 }}</div>
+                </div>
+                <div style="background: var(--bg-surface); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                    <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">Contingency Sum</div>
+                    <div style="font-size: 16px; font-weight: 800; color: var(--gate-alert); font-family: var(--font-mono);">£{{ analysis_result.breakdown.contingency_sum|floatformat:0 }}</div>
+                </div>
+            </div>
+
+            <!-- Flagged Risks -->
+            <div style="margin-bottom: 22px;">
+                <h4 style="font-size: 13.5px; font-weight: 800; color: var(--text-primary); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+                    Flagged Scope Omissions & Discrepancies
+                </h4>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    {% for risk in analysis_result.risks %}
+                    <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <span style="font-size: 11px; font-family: var(--font-mono); font-weight: 800; color: {% if risk.severity == 'HIGH' %}var(--gate-block){% else %}var(--gate-alert){% endif %};">
+                                [{{ risk.severity }}] {{ risk.category }}
+                            </span>
+                        </div>
+                        <div style="font-size: 13px; font-weight: 700; color: var(--text-primary);">{{ risk.issue }}</div>
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 3px; line-height: 1.4;">{{ risk.detail }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div>
+                <h4 style="font-size: 13.5px; font-weight: 800; color: var(--text-primary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;">
+                    Actionable Adjustments for Estimator
+                </h4>
+                <ul style="padding-left: 20px; color: var(--text-secondary); font-size: 12.5px; line-height: 1.7;">
+                    {% for rec in analysis_result.recommendations %}
+                    <li>{{ rec }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% else %}
+        <div class="sei-panel" style="text-align: center; padding: 70px 20px; color: var(--text-muted);">
+            <div style="font-size: 46px; margin-bottom: 14px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+            <h3 style="font-size: 17px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px;">Scope Interrogator Standing By</h3>
+            <p style="font-size: 13px; max-width: 380px; margin: 0 auto; line-height: 1.6;">
+                Upload an Excel cost sheet or adjust parameters on the left to audit against 3-phase power benchmarks, contingency allowances, and joinery workshop requirements.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Historical Estimate Audits -->
+<div class="sei-panel">
+    <div class="panel-header">
+        <div class="panel-title">
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span> Recent Estimate Audits Across Live Pipeline
+        </div>
+    </div>
+
+    <table class="sei-table">
+        <thead>
+            <tr>
+                <th>Spreadsheet Name</th>
+                <th>Project Opportunity</th>
+                <th>Client Brand</th>
+                <th>Tender Value</th>
+                <th>Joinery Subtotal</th>
+                <th>MEP Subtotal</th>
+                <th>AI Risk Score</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for audit in audits %}
+            <tr>
+                <td style="font-family: var(--font-mono); color: var(--text-primary); font-weight: 700;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> {{ audit.file_name }}
+                </td>
+                <td>
+                    <a href="{% url 'crm:opportunity_detail' audit.opportunity.id %}" style="color: inherit; text-decoration: none; font-weight: 600;">
+                        {{ audit.opportunity.title }}
+                    </a>
+                </td>
+                <td><span class="opp-brand">{{ audit.opportunity.client.brand_name }}</span></td>
+                <td style="font-family: var(--font-mono); color: var(--sei-gold); font-weight: 800;">
+                    £{{ audit.total_tender_value|floatformat:0 }}
+                </td>
+                <td style="font-family: var(--font-mono);">£{{ audit.joinery_bespoke_subtotal|floatformat:0 }}</td>
+                <td style="font-family: var(--font-mono);">£{{ audit.mep_hvac_subtotal|floatformat:0 }}</td>
+                <td>
+                    <span class="gate-badge {% if audit.risk_score < 35 %}pass{% elif audit.risk_score < 65 %}alert{% else %}block{% endif %}">
+                        {{ audit.risk_score }}/100
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'crm:opportunity_detail' audit.opportunity.id %}#tab-estimate" class="btn btn-outline btn-sm">Inspect Dossier →</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 24px;">
+                    No estimate audits logged yet.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

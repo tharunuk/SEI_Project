@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Schedules of Works{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h1 class="page-title">5-Phase Work Schedule Register (WBS)</h1>
+    <p style="color:var(--text-secondary);margin-top:.35rem;">Active Schedules of Works — phased construction programmes</p>
+  </div>
+</div>
+
+<div class="sei-panel">
+  <div class="panel-header">
+    <h2 class="panel-title">All Schedules</h2>
+    <span class="badge" style="background:var(--bg-card);color:var(--text-secondary);font-size:.75rem;">
+      {{ schedules|length }} record{{ schedules|length|pluralize }}
+    </span>
+  </div>
+
+  {% if schedules %}
+  <div class="table-responsive">
+    <table class="sei-table w-100">
+      <thead>
+        <tr>
+          <th>SOW Ref</th>
+          <th>Opportunity</th>
+          <th>Client</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th class="text-center">Phases</th>
+          <th class="text-center">Status</th>
+          <th class="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sow in schedules %}
+        <tr>
+          <td>
+            <a href="{% url 'crm:schedule_detail' sow.id %}" class="table-code"
+               style="font-family:var(--font-mono);color:var(--sei-gold);text-decoration:none;">
+              {{ sow.sow_number }}
+            </a>
+          </td>
+          <td>
+            {% if sow.opportunity %}
+            <div>
+              <a href="{% url 'crm:opportunity_detail' sow.opportunity.id %}"
+                 style="font-family:var(--font-mono);color:var(--text-secondary);font-size:.82rem;text-decoration:none;">
+                {{ sow.opportunity.opp_number }}
+              </a>
+            </div>
+            <div style="color:var(--text-primary);font-size:.875rem;margin-top:.1rem;">
+              {{ sow.opportunity.title|truncatechars:35 }}
+            </div>
+            {% else %}
+            <span style="color:var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if sow.client %}
+            <a href="{% url 'crm:client_detail' sow.client.id %}" style="color:var(--text-primary);text-decoration:none;">
+              {{ sow.client.brand_name }}
+            </a>
+            {% else %}
+            <span style="color:var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+          <td style="font-family:var(--font-mono);color:var(--text-secondary);font-size:.875rem;">
+            {% if sow.start_date %}{{ sow.start_date|date:"d M Y" }}{% else %}<span style="color:var(--text-muted);">TBC</span>{% endif %}
+          </td>
+          <td style="font-family:var(--font-mono);color:var(--text-secondary);font-size:.875rem;">
+            {% if sow.end_date %}{{ sow.end_date|date:"d M Y" }}{% else %}<span style="color:var(--text-muted);">TBC</span>{% endif %}
+          </td>
+          <td class="text-center">
+            <span class="badge" style="font-family:var(--font-mono);background:var(--bg-card);color:var(--sei-gold);border:1px solid var(--border-subtle);">
+              {{ sow.items.count }}
+            </span>
+          </td>
+          <td class="text-center">
+            {% if sow.status == 'DRAFT' %}
+              <span class="badge" style="background:#3a2e00;color:#fbbf24;border:1px solid #fbbf24;">Draft</span>
+            {% elif sow.status == 'ACTIVE' %}
+              <span class="badge" style="background:#0f2a3a;color:#60a5fa;border:1px solid #60a5fa;">Active</span>
+            {% elif sow.status == 'COMPLETED' %}
+              <span class="badge" style="background:#1a3a1a;color:#4ade80;border:1px solid #4ade80;">Completed</span>
+            {% elif sow.status == 'ON_HOLD' %}
+              <span class="badge" style="background:#3a2e00;color:#fb923c;border:1px solid #fb923c;">On Hold</span>
+            {% elif sow.status == 'CANCELLED' %}
+              <span class="badge" style="background:#3a1a1a;color:#f87171;border:1px solid #f87171;">Cancelled</span>
+            {% else %}
+              <span class="badge" style="color:var(--text-muted);">{{ sow.status }}</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            <a href="{% url 'crm:schedule_detail' sow.id %}" class="btn btn-outline btn-xs">View WBS</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5" style="color:var(--text-muted);">
+    <i class="bi bi-calendar3" style="font-size:3rem;opacity:.4;"></i>
+    <p class="mt-3 mb-1" style="color:var(--text-secondary);font-size:1.05rem;">No work schedules created yet</p>
+    <p style="font-size:.875rem;">Schedules of Works will appear here once they are compiled for active opportunities.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

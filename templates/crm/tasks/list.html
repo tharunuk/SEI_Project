@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+
+{% block title %}Follow-ups &amp; Tasks{% endblock %}
+
+{% block page_title %}Follow-up Tasks &amp; Activity{% endblock %}
+
+{% block content %}
+
+{# ── Tab Filter Bar ─────────────────────────────────────────────── #}
+<div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; align-items: center;">
+  <a href="?filter=pending"
+     class="btn {% if view_filter == 'pending' or not view_filter %}btn-sei{% else %}btn-outline{% endif %} btn-sm">
+    All Pending
+  </a>
+  <a href="?filter=today"
+     class="btn {% if view_filter == 'today' %}btn-sei{% else %}btn-outline{% endif %} btn-sm">
+    Today
+    {% if today_count %}
+      <span class="badge" style="background: var(--sei-gold); color: #000; font-size: 0.7rem; padding: 1px 7px; border-radius: 10px; margin-left: 5px;">
+        {{ today_count }}
+      </span>
+    {% endif %}
+  </a>
+  <a href="?filter=overdue"
+     class="btn {% if view_filter == 'overdue' %}btn-sei{% else %}btn-outline{% endif %} btn-sm">
+    Overdue
+    {% if overdue_count %}
+      <span class="badge" style="background: #e74c3c; color: #fff; font-size: 0.7rem; padding: 1px 7px; border-radius: 10px; margin-left: 5px;">
+        {{ overdue_count }}
+      </span>
+    {% endif %}
+  </a>
+  <a href="?filter=completed"
+     class="btn {% if view_filter == 'completed' %}btn-sei{% else %}btn-outline{% endif %} btn-sm">
+    Completed
+  </a>
+</div>
+
+{# ── Inline Task Creation Form ───────────────────────────────────── #}
+<div class="sei-panel" style="margin-bottom: 24px;">
+  <div class="panel-header" style="cursor: pointer;" onclick="toggleNewTaskForm()">
+    <h3 class="panel-title" style="font-family: var(--font-mono); color: var(--sei-gold); font-size: 0.95rem;">
+      ＋ New Task / Follow-up
+    </h3>
+    <span id="task-form-chevron" style="color: var(--text-muted); font-size: 0.85rem;">▼ expand</span>
+  </div>
+  <div id="new-task-form" style="display: none; padding: 16px 0 4px 0;">
+    <form method="POST" action="{% url 'crm:task_create' %}">
+      {% csrf_token %}
+      <div class="dossier-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+
+        <div class="form-group">
+          <label class="form-label" style="color: var(--text-secondary); font-size: 0.8rem;">Task Title *</label>
+          <input type="text" name="title" required placeholder="e.g. Send proposal draft"
+                 class="form-control"
+                 style="background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle);">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: var(--text-secondary); font-size: 0.8rem;">Client / Brand</label>
+          <select name="client" class="form-control"
+                  style="background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle);">
+            <option value="">— Select Client —</option>
+            {% for client in clients %}
+              <option value="{{ client.id }}">{{ client.brand_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: var(--text-secondary); font-size: 0.8rem;">Priority</label>
+          <select name="priority" class="form-control"
+                  style="background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle);">
+            {% for p_val, p_label in priorities %}
+              <option value="{{ p_val }}">{{ p_label }}</option>
+            {% empty %}
+              <option value="MEDIUM">Medium</option>
+              <option value="HIGH">High</option>
+              <option value="LOW">Low</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: var(--text-secondary); font-size: 0.8rem;">Due Date</label>
+          <input type="date" name="due_date" class="form-control"
+                 style="background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle);">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: var(--text-secondary); font-size: 0.8rem;">Assigned To</label>
+          <input type="text" name="assigned_to" placeholder="Name or initials"
+                 class="form-control"
+                 style="background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle);">
+        </div>
+
+      </div>
+      <div style="margin-top: 14px; display: flex; gap: 10px;">
+        <button type="submit" class="btn btn-sei btn-sm">Create Task</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleNewTaskForm()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# ── Tasks Table ─────────────────────────────────────────────────── #}
+<div class="sei-panel">
+  <div class="panel-header">
+    <h2 class="panel-title" style="font-family: var(--font-mono); color: var(--sei-gold);">
+      Task Register
+    </h2>
+  </div>
+
+  {% if tasks %}
+  <div class="table-responsive">
+    <table class="sei-table">
+      <thead>
+        <tr>
+          <th style="color: var(--text-secondary);">Task Title</th>
+          <th style="color: var(--text-secondary);">Client / Brand</th>
+          <th style="color: var(--text-secondary);">Opportunity</th>
+          <th style="color: var(--text-secondary);">Priority</th>
+          <th style="color: var(--text-secondary);">Due Date</th>
+          <th style="color: var(--text-secondary);">Assigned To</th>
+          <th style="color: var(--text-secondary);">Status</th>
+          <th style="color: var(--text-secondary);">Toggle</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for task in tasks %}
+        <tr>
+          {# Task Title #}
+          <td>
+            <span style="font-weight: 600; color: var(--text-primary);">{{ task.title }}</span>
+            {% if task.description %}
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
+                {{ task.description|truncatechars:60 }}
+              </div>
+            {% endif %}
+          </td>
+
+          {# Client / Brand #}
+          <td>
+            {% if task.client %}
+              <a href="{% url 'crm:client_detail' task.client.id %}"
+                 style="color: var(--sei-gold); text-decoration: none; font-size: 0.88rem;">
+                {{ task.client.brand_name }}
+              </a>
+            {% else %}
+              <span style="color: var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+
+          {# Opportunity #}
+          <td>
+            {% if task.opportunity %}
+              <a href="{% url 'crm:opportunity_detail' task.opportunity.id %}"
+                 style="color: var(--text-secondary); text-decoration: none; font-size: 0.85rem;">
+                {{ task.opportunity.title|truncatechars:30 }}
+              </a>
+            {% else %}
+              <span style="color: var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+
+          {# Priority Badge #}
+          <td>
+            {% if task.priority == 'HIGH' %}
+              <span class="badge" style="background: rgba(231,76,60,0.18); color: #e74c3c; border: 1px solid #e74c3c; font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; font-family: var(--font-mono);">
+                HIGH
+              </span>
+            {% elif task.priority == 'MEDIUM' %}
+              <span class="badge" style="background: rgba(212,175,55,0.15); color: var(--sei-gold); border: 1px solid var(--sei-gold); font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; font-family: var(--font-mono);">
+                MED
+              </span>
+            {% else %}
+              <span class="badge" style="background: rgba(255,255,255,0.06); color: var(--text-muted); border: 1px solid var(--border-subtle); font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; font-family: var(--font-mono);">
+                LOW
+              </span>
+            {% endif %}
+          </td>
+
+          {# Due Date #}
+          <td>
+            {% if task.due_date %}
+              <span class="table-code" style="font-family: var(--font-mono); font-size: 0.83rem;
+                {% if task.status != 'COMPLETED' %}
+                  color: {% if task.due_date < today %}#e74c3c{% else %}var(--text-primary){% endif %};
+                {% else %}
+                  color: var(--text-muted);
+                {% endif %}">
+                {{ task.due_date|date:"d M Y" }}
+              </span>
+            {% else %}
+              <span style="color: var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+
+          {# Assigned To #}
+          <td>
+            {% if task.assigned_to %}
+              <span style="color: var(--text-secondary); font-size: 0.88rem;">{{ task.assigned_to }}</span>
+            {% else %}
+              <span style="color: var(--text-muted);">Unassigned</span>
+            {% endif %}
+          </td>
+
+          {# Status Badge #}
+          <td>
+            {% if task.status == 'COMPLETED' %}
+              <span class="badge" style="background: rgba(39,174,96,0.15); color: #27ae60; border: 1px solid #27ae60; font-size: 0.72rem; padding: 2px 8px; border-radius: 4px;">
+                Done
+              </span>
+            {% elif task.status == 'IN_PROGRESS' %}
+              <span class="badge" style="background: rgba(212,175,55,0.15); color: var(--sei-gold); border: 1px solid var(--sei-gold); font-size: 0.72rem; padding: 2px 8px; border-radius: 4px;">
+                In Progress
+              </span>
+            {% else %}
+              <span class="badge" style="background: rgba(52,152,219,0.15); color: #3498db; border: 1px solid #3498db; font-size: 0.72rem; padding: 2px 8px; border-radius: 4px;">
+                Pending
+              </span>
+            {% endif %}
+          </td>
+
+          {# Toggle Button #}
+          <td>
+            {% if task.status == 'COMPLETED' %}
+              <button class="btn btn-outline btn-xs"
+                      style="font-size: 0.72rem; padding: 2px 10px; color: var(--text-muted);"
+                      onclick="toggleTaskCompletion({{ task.id }}, this)">
+                Reopen
+              </button>
+            {% else %}
+              <button class="btn btn-sei btn-xs"
+                      style="font-size: 0.72rem; padding: 2px 10px;"
+                      onclick="toggleTaskCompletion({{ task.id }}, this)">
+                Mark Done
+              </button>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  {# Empty State #}
+  <div style="text-align: center; padding: 60px 20px; color: var(--text-muted);">
+    <div style="font-size: 2.5rem; margin-bottom: 12px; opacity: 0.4;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+    <p style="font-size: 1rem; color: var(--text-secondary); margin-bottom: 4px;">No tasks found.</p>
+    <p style="font-size: 0.85rem;">Create a task above or adjust your filter.</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleNewTaskForm() {
+  const form = document.getElementById('new-task-form');
+  const chevron = document.getElementById('task-form-chevron');
+  if (form.style.display === 'none') {
+    form.style.display = 'block';
+    chevron.textContent = '▲ collapse';
+  } else {
+    form.style.display = 'none';
+    chevron.textContent = '▼ expand';
+  }
+}
+
+function toggleTaskCompletion(taskId, btn) {
+  fetch('/api/tasks/' + taskId + '/toggle/', {
+    method: 'POST',
+    headers: {'X-CSRFToken': document.cookie.match(/csrftoken=([^;]+)/)?.[1] || ''}
+  }).then(r => r.json()).then(data => {
+    if (data.success) location.reload();
+  });
+}
+</script>
+{% endblock %}

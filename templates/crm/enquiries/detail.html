@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ enquiry.enquiry_number }} - {{ enquiry.company_name }}{% endblock %}
+{% block page_title %}{{ enquiry.company_name }} • {{ enquiry.enquiry_number }}{% endblock %}
+
+{% block content %}
+<div class="dossier-grid">
+    <!-- Left Column: Primary Metadata & Qualification Status -->
+    <div class="sei-panel" style="margin-bottom: 0;">
+        <div class="panel-header">
+            <div>
+                <span class="badge" style="background: rgba(245, 183, 0, 0.15); color: var(--sei-gold); font-family: var(--font-mono); margin-bottom: 6px; display: inline-block;">
+                    {{ enquiry.enquiry_number }}
+                </span>
+                <div class="panel-title" style="font-size: 20px;">
+                    {{ enquiry.company_name }}
+                </div>
+            </div>
+            {% if enquiry.status != 'WON' %}
+            <a href="{% url 'crm:enquiry_convert' enquiry.pk %}" class="btn btn-sei btn-sm">
+                <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> Convert to Opportunity
+            </a>
+            {% else %}
+            <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34D399; font-weight: 700; padding: 6px 12px;">
+                ✓ CONVERTED TO DEAL
+            </span>
+            {% endif %}
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 10px;">
+            <div style="background: var(--bg-surface); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-family: var(--font-mono);">Current Status</div>
+                <div style="font-size: 16px; font-weight: 800; color: var(--text-primary); margin-top: 4px;">{{ enquiry.get_status_display }}</div>
+            </div>
+
+            <div style="background: var(--bg-surface); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-family: var(--font-mono);">Estimated Opportunity Value</div>
+                <div style="font-size: 22px; font-weight: 800; color: var(--sei-gold); font-family: var(--font-mono); margin-top: 4px;">
+                    £{{ enquiry.estimated_value|floatformat:0 }}
+                </div>
+            </div>
+
+            <div style="font-size: 13px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border-subtle); padding-top: 14px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-secondary);">Contact Lead:</span>
+                    <strong style="color: var(--text-primary);">{{ enquiry.contact_person }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-secondary);">Email:</span>
+                    <a href="mailto:{{ enquiry.email }}" style="color: var(--sei-gold); text-decoration: none;">{{ enquiry.email }}</a>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-secondary);">Phone:</span>
+                    <span style="color: var(--text-primary);">{{ enquiry.phone|default:"Not provided" }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-secondary);">Sector:</span>
+                    <span class="badge badge-sector">{{ enquiry.get_project_type_display }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-secondary);">Floor Area:</span>
+                    <span style="color: var(--text-primary); font-family: var(--font-mono);">{{ enquiry.approx_floor_area }} sq ft</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-secondary);">Lead Source:</span>
+                    <span style="color: var(--text-primary);">{{ enquiry.enquiry_source }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-secondary);">SEI Owner:</span>
+                    <span style="color: var(--text-primary);">{{ enquiry.assigned_to }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-secondary);">Created:</span>
+                    <span style="color: var(--text-muted); font-family: var(--font-mono);">{{ enquiry.created_at|date:"d M Y H:i" }}</span>
+                </div>
+            </div>
+
+            {% if enquiry.converted_opportunity %}
+            <div style="border-top: 1px solid var(--border-subtle); padding-top: 14px;">
+                <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-family: var(--font-mono);">Linked Records</div>
+                <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+                    <a href="{% url 'crm:opportunity_detail' enquiry.converted_opportunity.pk %}" class="btn btn-outline btn-sm" style="text-align: left;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg> {{ enquiry.converted_opportunity.opp_number }} - {{ enquiry.converted_opportunity.title }}
+                    </a>
+                    {% if enquiry.converted_client %}
+                    <a href="{% url 'crm:client_detail' enquiry.converted_client.pk %}" class="btn btn-outline btn-sm" style="text-align: left;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/></svg> {{ enquiry.converted_client.brand_name }} Dossier
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Column: Project Brief, Activities & Tasks -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Brief / Scope of Works -->
+        <div class="sei-panel" style="margin-bottom: 0;">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span> Client Fit-Out Brief & Location Scope
+                </div>
+                <span class="badge" style="background: rgba(37, 99, 235, 0.15); color: #60A5FA;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> {{ enquiry.project_location }}
+                </span>
+            </div>
+            <div style="background: var(--bg-surface); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 14px; line-height: 1.6; color: var(--text-primary); white-space: pre-wrap;">
+                {{ enquiry.description|default:"No initial description recorded. Use the notes section or follow-up tasks to enrich prospect details." }}
+            </div>
+        </div>
+
+        <!-- Follow-up Tasks for this Enquiry -->
+        <div class="sei-panel" style="margin-bottom: 0;">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span> Qualification Tasks & Next Steps
+                </div>
+                <a href="{% url 'crm:task_list' %}" class="btn btn-outline btn-sm">View All Tasks</a>
+            </div>
+
+            {% if tasks %}
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                {% for task in tasks %}
+                <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface); padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                    <div>
+                        <div style="font-weight: 700; color: var(--text-primary); font-size: 13.5px;">{{ task.title }}</div>
+                        <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;">
+                            Due: {{ task.due_date|date:"d M Y" }} • Assigned to: {{ task.assigned_to }}
+                        </div>
+                    </div>
+                    <div>
+                        {% if task.status == 'COMPLETED' %}
+                        <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34D399;">DONE</span>
+                        {% else %}
+                        <button class="btn btn-outline btn-xs" onclick="toggleTaskCompletion({{ task.id }}, this)">Mark Done</button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 13px;">
+                No open qualification tasks scheduled for this enquiry.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+
+{% block title %}Meetings &amp; Notes{% endblock %}
+
+{% block page_title %}Site Surveys &amp; Meeting Register{% endblock %}
+
+{% block content %}
+
+{# ── Header Stats Bar ─────────────────────────────────────────────── #}
+<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+  {% if upcoming_meetings %}
+    <div class="kpi-card" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 6px; background: var(--bg-surface); border: 1px solid var(--border-subtle);">
+      <span style="color: var(--text-muted); font-size: 0.8rem; font-family: var(--font-mono);">UPCOMING</span>
+      <span class="badge" style="background: var(--sei-gold); color: #000; font-weight: 700; font-size: 0.85rem; padding: 2px 10px; border-radius: 10px;">
+        {{ upcoming_meetings }}
+      </span>
+      <span style="color: var(--text-secondary); font-size: 0.8rem;">meeting{{ upcoming_meetings|pluralize }}</span>
+    </div>
+  {% endif %}
+
+  <button class="btn btn-sei btn-sm" onclick="toggleMeetingForm()">
+    ＋ Schedule Meeting
+  </button>
+</div>
+
+{# ── Inline Schedule Meeting Form (slide-down) ───────────────────── #}
+<div id="meeting-form-panel"
+     class="sei-panel"
+     style="display: none; margin-bottom: 24px;">
+  <div class="panel-header">
+    <h3 class="panel-title" style="font-family: var(--font-mono); color: var(--sei-gold); font-size: 0.95rem;">
+      Schedule New Meeting / Site Survey
+    </h3>
+    <button type="button" class="btn btn-outline btn-xs" onclick="toggleMeetingForm()"
+            style="font-size: 0.75rem; padding: 2px 10px;">
+      ✕ Close
+    </button>
+  </div>
+  <div style="padding: 16px 0 4px 0;">
+    <form method="POST" action="{% url 'crm:meeting_create' %}">
+      {% csrf_token %}
+      <div class="dossier-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+
+        <div class="form-group">
+          <label class="form-label" style="color: var(--text-secondary); font-size: 0.8rem;">Meeting Title *</label>
+          <input type="text" name="title" required placeholder="e.g. Site Survey — Brand A"
+                 class="form-control"
+                 style="background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle);">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: var(--text-secondary); font-size: 0.8rem;">Client / Brand *</label>
+          <select name="client" required class="form-control"
+                  style="background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle);">
+            <option value="">— Select Client —</option>
+            {% for client in clients %}
+              <option value="{{ client.id }}">{{ client.brand_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: var(--text-secondary); font-size: 0.8rem;">Meeting Date *</label>
+          <input type="date" name="meeting_date" required class="form-control"
+                 style="background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle);">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: var(--text-secondary); font-size: 0.8rem;">Start Time</label>
+          <input type="time" name="start_time" class="form-control"
+                 style="background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle);">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: var(--text-secondary); font-size: 0.8rem;">End Time</label>
+          <input type="time" name="end_time" class="form-control"
+                 style="background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle);">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: var(--text-secondary); font-size: 0.8rem;">Location</label>
+          <input type="text" name="location" placeholder="e.g. Client Site / Zoom"
+                 class="form-control"
+                 style="background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle);">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" style="color: var(--text-secondary); font-size: 0.8rem;">Organiser</label>
+          <input type="text" name="organizer" placeholder="Name or team"
+                 class="form-control"
+                 style="background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle);">
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label class="form-label" style="color: var(--text-secondary); font-size: 0.8rem;">Agenda</label>
+          <textarea name="agenda" rows="3" placeholder="Key points, objectives…"
+                    class="form-control"
+                    style="background: var(--bg-surface); color: var(--text-primary); border-color: var(--border-subtle); resize: vertical;"></textarea>
+        </div>
+
+      </div>
+      <div style="margin-top: 14px; display: flex; gap: 10px;">
+        <button type="submit" class="btn btn-sei btn-sm">Schedule Meeting</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleMeetingForm()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# ── Meetings Table ───────────────────────────────────────────────── #}
+<div class="sei-panel">
+  <div class="panel-header">
+    <h2 class="panel-title" style="font-family: var(--font-mono); color: var(--sei-gold);">
+      Meeting Register
+    </h2>
+  </div>
+
+  {% if meetings %}
+  <div class="table-responsive">
+    <table class="sei-table">
+      <thead>
+        <tr>
+          <th style="color: var(--text-secondary);">Title</th>
+          <th style="color: var(--text-secondary);">Client</th>
+          <th style="color: var(--text-secondary);">Date</th>
+          <th style="color: var(--text-secondary);">Time</th>
+          <th style="color: var(--text-secondary);">Location</th>
+          <th style="color: var(--text-secondary);">Organiser</th>
+          <th style="color: var(--text-secondary);">Notes</th>
+          <th style="color: var(--text-secondary);">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for meeting in meetings %}
+        {# Past meetings get a muted row; upcoming rows are normal #}
+        <tr {% if meeting.meeting_date < today %}style="opacity: 0.6;"{% endif %}>
+
+          {# Title #}
+          <td>
+            <span style="font-weight: 600;
+              {% if meeting.meeting_date < today %}
+                color: var(--text-muted);
+              {% else %}
+                color: var(--text-primary);
+              {% endif %}">
+              {{ meeting.title }}
+            </span>
+            {% if meeting.agenda %}
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
+                {{ meeting.agenda|truncatechars:55 }}
+              </div>
+            {% endif %}
+          </td>
+
+          {# Client #}
+          <td>
+            {% if meeting.client %}
+              <a href="{% url 'crm:client_detail' meeting.client.id %}"
+                 style="color: var(--sei-gold); text-decoration: none; font-size: 0.88rem;">
+                {{ meeting.client.brand_name }}
+              </a>
+            {% else %}
+              <span style="color: var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+
+          {# Date #}
+          <td>
+            <span class="table-code" style="font-family: var(--font-mono); font-size: 0.83rem;
+              {% if meeting.meeting_date < today %}
+                color: var(--text-muted);
+              {% else %}
+                color: var(--sei-gold);
+              {% endif %}">
+              {{ meeting.meeting_date|date:"d M Y" }}
+            </span>
+          </td>
+
+          {# Time #}
+          <td>
+            <span style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-secondary);">
+              {% if meeting.start_time %}
+                {{ meeting.start_time|time:"H:i" }}
+                {% if meeting.end_time %} – {{ meeting.end_time|time:"H:i" }}{% endif %}
+              {% else %}
+                <span style="color: var(--text-muted);">—</span>
+              {% endif %}
+            </span>
+          </td>
+
+          {# Location #}
+          <td>
+            {% if meeting.location %}
+              <span style="color: var(--text-secondary); font-size: 0.85rem;">{{ meeting.location }}</span>
+            {% else %}
+              <span style="color: var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+
+          {# Organiser #}
+          <td>
+            {% if meeting.organizer %}
+              <span style="color: var(--text-secondary); font-size: 0.85rem;">{{ meeting.organizer }}</span>
+            {% else %}
+              <span style="color: var(--text-muted);">—</span>
+            {% endif %}
+          </td>
+
+          {# Notes Status #}
+          <td>
+            {% if meeting.meeting_notes %}
+              <span style="color: #27ae60; font-size: 0.82rem;">✓ Notes recorded</span>
+            {% else %}
+              <span style="color: var(--text-muted); font-size: 0.82rem;">— Pending</span>
+            {% endif %}
+          </td>
+
+          {# Actions #}
+          <td>
+            <button type="button"
+                    onclick="showMeetingDetails('{{ meeting.title|escapejs }}', '{{ meeting.agenda|escapejs }}', '{{ meeting.meeting_notes|escapejs }}', '{{ meeting.action_items|escapejs }}')"
+                    class="btn btn-outline btn-xs"
+                    style="font-size: 0.72rem; padding: 2px 10px;">
+              View Notes
+            </button>
+          </td>
+
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  {# Empty State #}
+  <div style="text-align: center; padding: 60px 20px; color: var(--text-muted);">
+    <div style="font-size: 2.5rem; margin-bottom: 12px; opacity: 0.4;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+    <p style="font-size: 1rem; color: var(--text-secondary); margin-bottom: 4px;">No meetings scheduled.</p>
+    <p style="font-size: 0.85rem;">
+      Click <span style="color: var(--sei-gold);">Schedule Meeting</span> above to log a site survey or meeting.
+    </p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleMeetingForm() {
+  const f = document.getElementById('meeting-form-panel');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+function showMeetingDetails(title, agenda, notes, actions) {
+  alert(
+    title + '\n\n' +
+    'AGENDA:\n' + (agenda || 'None recorded') + '\n\n' +
+    'MEETING NOTES:\n' + (notes || 'Pending') + '\n\n' +
+    'ACTION ITEMS:\n' + (actions || 'None recorded')
+  );
+}
+
+function toggleTaskCompletion(taskId, btn) {
+  fetch('/api/tasks/' + taskId + '/toggle/', {
+    method: 'POST',
+    headers: {'X-CSRFToken': document.cookie.match(/csrftoken=([^;]+)/)?.[1] || ''}
+  }).then(r => r.json()).then(data => {
+    if (data.success) location.reload();
+  });
+}
+</script>
+{% endblock %}

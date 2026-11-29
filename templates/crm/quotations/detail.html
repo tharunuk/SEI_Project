@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}Quotation {{ quotation.quote_number }}{% endblock %}
+
+{% block content %}
+{% load static %}
+
+<style>
+  @media print {
+    .no-print { display: none !important; }
+    .sei-panel { border: 1px solid #ccc !important; box-shadow: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+    .quotation-doc { max-width: 100% !important; }
+    .sei-header-block { background: #1a1a1a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    a { color: inherit !important; text-decoration: none !important; }
+  }
+</style>
+
+<!-- ─── Page Actions (no-print) ─────────────────────────────────────────── -->
+<div class="page-header d-flex align-items-center justify-content-between mb-4 no-print">
+  <div>
+    <h1 class="page-title">Formal Quotation Document</h1>
+    <p style="color:var(--text-secondary);margin-top:.35rem;">
+      <span style="font-family:var(--font-mono);color:var(--sei-gold);">{{ quotation.quote_number }}</span>
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <button onclick="window.print()" class="btn btn-sei">
+      <i class="bi bi-printer me-1"></i> Print / Save PDF
+    </button>
+    <a href="{% url 'crm:quotation_list' %}" class="btn btn-outline">
+      <i class="bi bi-arrow-left me-1"></i> Back to Quotations
+    </a>
+  </div>
+</div>
+
+<!-- ─── Quotation Document ───────────────────────────────────────────────── -->
+<div class="quotation-doc" style="max-width:860px;margin:0 auto;">
+
+  <!-- SEI Header -->
+  <div class="sei-panel mb-0" style="border-bottom-left-radius:0;border-bottom-right-radius:0;">
+    <div class="sei-header-block p-4" style="background:#1a1a1a;border-radius:var(--radius-sm) var(--radius-sm) 0 0;">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+          <div style="font-family:var(--font-mono);color:var(--sei-gold);font-size:1.5rem;font-weight:800;letter-spacing:.08em;">
+            SOUTH EASTERN INTERIORS UK
+          </div>
+          <div style="color:#9ca3af;font-size:.875rem;margin-top:.25rem;">Commercial Fit-Out &amp; Design-and-Build</div>
+          <div style="color:#6b7280;font-size:.8rem;margin-top:.15rem;">Wembley, London</div>
+        </div>
+        <div class="text-end">
+          <div style="font-family:var(--font-mono);color:var(--sei-gold);font-size:1.1rem;font-weight:700;">
+            {{ quotation.quote_number }}
+          </div>
+          <div style="color:#9ca3af;font-size:.8rem;margin-top:.2rem;">FORMAL QUOTATION</div>
+          {% if quotation.sent_at %}
+          <div style="color:#6b7280;font-size:.78rem;margin-top:.1rem;">Issued: {{ quotation.sent_at|date:"d M Y" }}</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Addressed To -->
+  <div class="sei-panel mb-0" style="border-radius:0;border-top:none;border-bottom:none;">
+    <div class="p-4">
+      <div class="row g-4">
+        <div class="col-md-6">
+          <p style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem;">Addressed To</p>
+          <p style="color:var(--text-primary);font-size:1.05rem;font-weight:600;margin-bottom:.2rem;">
+            {{ quotation.client.brand_name }}
+          </p>
+          {% if quotation.opportunity.site_address %}
+          <p style="color:var(--text-secondary);font-size:.875rem;margin-bottom:0;">{{ quotation.opportunity.site_address }}</p>
+          {% endif %}
+        </div>
+        <div class="col-md-6">
+          <p style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem;">Project Reference</p>
+          {% if quotation.opportunity %}
+          <p style="font-family:var(--font-mono);color:var(--text-secondary);margin-bottom:.2rem;">{{ quotation.opportunity.opp_number }}</p>
+          {% endif %}
+          {% if quotation.estimate %}
+          <p style="font-family:var(--font-mono);color:var(--text-muted);font-size:.82rem;margin-bottom:0;">BOQ: {{ quotation.estimate.estimate_number }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scope of Works -->
+  <div class="sei-panel mb-0" style="border-radius:0;border-top:none;border-bottom:none;">
+    <div class="p-4">
+      <p style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem;">Scope of Works</p>
+      <div style="color:var(--text-primary);line-height:1.75;white-space:pre-wrap;">{% if quotation.scope_summary %}{{ quotation.scope_summary }}{% else %}<span style="color:var(--text-muted);">No scope summary provided.</span>{% endif %}</div>
+    </div>
+  </div>
+
+  <!-- Financial Breakdown -->
+  <div class="sei-panel mb-0" style="border-radius:0;border-top:none;border-bottom:none;">
+    <div class="p-4">
+      <p style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem;">Financial Breakdown</p>
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr style="border-bottom:2px solid var(--border-subtle);">
+            <th style="padding:.5rem 0;text-align:left;color:var(--text-muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;">Description</th>
+            <th style="padding:.5rem 0;text-align:right;color:var(--text-muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border-subtle);">
+            <td style="padding:.75rem 0;color:var(--text-secondary);">Net Contract Sum</td>
+            <td style="padding:.75rem 0;text-align:right;font-family:var(--font-mono);color:var(--text-primary);">
+              £{{ quotation.net_amount|floatformat:2 }}
+            </td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border-subtle);">
+            <td style="padding:.75rem 0;color:var(--text-secondary);">VAT at 20%</td>
+            <td style="padding:.75rem 0;text-align:right;font-family:var(--font-mono);color:var(--text-secondary);">
+              £{{ quotation.vat_amount|floatformat:2 }}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:1rem 0 .5rem;color:var(--text-primary);font-size:1.05rem;font-weight:700;">Total Contract Sum</td>
+            <td style="padding:1rem 0 .5rem;text-align:right;font-family:var(--font-mono);color:var(--sei-gold);font-size:1.3rem;font-weight:800;">
+              £{{ quotation.total_amount_inc_vat|floatformat:2 }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Terms & Status -->
+  <div class="sei-panel" style="border-top-left-radius:0;border-top-right-radius:0;border-top:none;">
+    <div class="p-4">
+      <div class="row g-4 align-items-start">
+        <div class="col-md-7">
+          <p style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem;">Terms &amp; Conditions</p>
+          <p style="color:var(--text-secondary);font-size:.875rem;line-height:1.65;margin-bottom:.5rem;">
+            Valid for 30 days from issue. Subject to formal contract execution.
+          </p>
+          <div class="d-flex flex-wrap gap-3 mt-3" style="font-size:.82rem;color:var(--text-muted);">
+            {% if quotation.sent_at %}
+            <span><strong style="color:var(--text-secondary);">Issued:</strong> {{ quotation.sent_at|date:"d M Y" }}</span>
+            {% endif %}
+            {% if quotation.valid_until %}
+            <span><strong style="color:var(--text-secondary);">Valid Until:</strong> {{ quotation.valid_until|date:"d M Y" }}</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-md-5 text-md-end">
+          <p style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5rem;">Quote Status</p>
+          {% if quotation.status == 'DRAFT' %}
+            <span class="badge" style="font-size:.9rem;padding:.5rem 1rem;background:#3a2e00;color:#fbbf24;border:1px solid #fbbf24;">Draft</span>
+          {% elif quotation.status == 'ISSUED' %}
+            <span class="badge" style="font-size:.9rem;padding:.5rem 1rem;background:#0f2a3a;color:#60a5fa;border:1px solid #60a5fa;">Issued</span>
+          {% elif quotation.status == 'ACCEPTED' %}
+            <span class="badge" style="font-size:.9rem;padding:.5rem 1rem;background:#1a3a1a;color:#4ade80;border:1px solid #4ade80;">Accepted</span>
+          {% elif quotation.status == 'DECLINED' %}
+            <span class="badge" style="font-size:.9rem;padding:.5rem 1rem;background:#3a1a1a;color:#f87171;border:1px solid #f87171;">Declined</span>
+          {% elif quotation.status == 'EXPIRED' %}
+            <span class="badge" style="font-size:.9rem;padding:.5rem 1rem;background:var(--bg-card);color:var(--text-muted);border:1px solid var(--border-subtle);">Expired</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back link (no-print) -->
+  <div class="mt-3 no-print">
+    <a href="{% url 'crm:quotation_list' %}" style="color:var(--text-muted);font-size:.875rem;text-decoration:none;">
+      <i class="bi bi-arrow-left me-1"></i> Back to Quotations Register
+    </a>
+  </div>
+
+</div><!-- /quotation-doc -->
+{% endblock %}

@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ estimate.estimate_number }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h1 class="page-title">Estimate Review</h1>
+    <p style="color:var(--text-secondary);margin-top:.35rem;">
+      Elemental Bill of Quantities —
+      <span style="font-family:var(--font-mono);color:var(--sei-gold);">{{ estimate.estimate_number }}</span>
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if estimate.status == 'APPROVED' %}
+    <a href="{% url 'crm:quotation_create' estimate.id %}" class="btn btn-sei">
+      <i class="bi bi-file-earmark-check me-1"></i> Generate Quotation
+    </a>
+    {% endif %}
+    <a href="{% url 'crm:estimate_list' %}" class="btn btn-outline">
+      <i class="bi bi-arrow-left me-1"></i> Back to Estimates
+    </a>
+  </div>
+</div>
+
+<div class="row g-4">
+
+  <!-- ═══ LEFT COLUMN — Metadata ═══════════════════════════════════════════ -->
+  <div class="col-lg-4">
+
+    <!-- Status Card -->
+    <div class="sei-panel mb-3">
+      <div class="panel-header">
+        <h3 class="panel-title" style="font-size:.9rem;">Status</h3>
+      </div>
+      <div class="p-3 text-center">
+        {% if estimate.status == 'DRAFT' %}
+          <span class="badge" style="font-size:1rem;padding:.6rem 1.2rem;background:#3a2e00;color:#fbbf24;border:1px solid #fbbf24;">Draft</span>
+        {% elif estimate.status == 'SUBMITTED' %}
+          <span class="badge" style="font-size:1rem;padding:.6rem 1.2rem;background:#0f2a3a;color:#60a5fa;border:1px solid #60a5fa;">Submitted</span>
+        {% elif estimate.status == 'APPROVED' %}
+          <span class="badge" style="font-size:1rem;padding:.6rem 1.2rem;background:#1a3a1a;color:#4ade80;border:1px solid #4ade80;">Approved</span>
+        {% elif estimate.status == 'REJECTED' %}
+          <span class="badge" style="font-size:1rem;padding:.6rem 1.2rem;background:#3a1a1a;color:#f87171;border:1px solid #f87171;">Rejected</span>
+        {% else %}
+          <span class="badge" style="color:var(--text-muted);">{{ estimate.status }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Metadata Panel -->
+    <div class="sei-panel mb-3">
+      <div class="panel-header">
+        <h3 class="panel-title" style="font-size:.9rem;">Estimate Details</h3>
+      </div>
+      <div class="p-3">
+        <dl style="margin:0;">
+
+          <dt style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.2rem;">Reference</dt>
+          <dd style="font-family:var(--font-mono);color:var(--sei-gold);font-weight:600;margin-bottom:1rem;">{{ estimate.estimate_number }}</dd>
+
+          <dt style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.2rem;">Title</dt>
+          <dd style="color:var(--text-primary);margin-bottom:1rem;">{{ estimate.title }}</dd>
+
+          <dt style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.2rem;">Client</dt>
+          <dd style="margin-bottom:1rem;">
+            <a href="{% url 'crm:client_detail' estimate.client.id %}" style="color:var(--text-primary);text-decoration:none;">
+              {{ estimate.client.brand_name }}
+            </a>
+          </dd>
+
+          <dt style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.2rem;">Linked Opportunity</dt>
+          <dd style="margin-bottom:1rem;">
+            {% if estimate.opportunity %}
+            <a href="{% url 'crm:opportunity_detail' estimate.opportunity.id %}" style="font-family:var(--font-mono);color:var(--text-secondary);text-decoration:none;">
+              {{ estimate.opportunity.opp_number }}
+            </a>
+            {% else %}<span style="color:var(--text-muted);">—</span>{% endif %}
+          </dd>
+
+          {% if estimate.opportunity.site_address %}
+          <dt style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.2rem;">Site Address</dt>
+          <dd style="color:var(--text-secondary);font-size:.875rem;margin-bottom:1rem;">{{ estimate.opportunity.site_address }}</dd>
+          {% endif %}
+
+          <dt style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.2rem;">Prepared By</dt>
+          <dd style="color:var(--text-primary);margin-bottom:1rem;">{{ estimate.prepared_by|default:"—" }}</dd>
+
+          <dt style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.2rem;">Created</dt>
+          <dd style="color:var(--text-secondary);font-size:.875rem;margin-bottom:0;">{{ estimate.created_at|date:"d M Y, H:i" }}</dd>
+
+        </dl>
+      </div>
+    </div>
+
+    <!-- Margin Indicator -->
+    <div class="sei-panel mb-3">
+      <div class="panel-header">
+        <h3 class="panel-title" style="font-size:.9rem;">Target Margin</h3>
+      </div>
+      <div class="p-3 text-center">
+        {% with m=estimate.target_margin_percent %}
+        {% if m >= 18 %}
+          <div style="font-size:2.5rem;font-family:var(--font-mono);color:#4ade80;font-weight:700;">{{ m }}%</div>
+          <span class="badge mt-1" style="background:#1a3a1a;color:#4ade80;border:1px solid #4ade80;">Healthy — On Target</span>
+        {% elif m >= 15 %}
+          <div style="font-size:2.5rem;font-family:var(--font-mono);color:#fbbf24;font-weight:700;">{{ m }}%</div>
+          <span class="badge mt-1" style="background:#3a2e00;color:#fbbf24;border:1px solid #fbbf24;">Caution — Below Standard</span>
+        {% else %}
+          <div style="font-size:2.5rem;font-family:var(--font-mono);color:#f87171;font-weight:700;">{{ m }}%</div>
+          <span class="badge mt-1" style="background:#3a1a1a;color:#f87171;border:1px solid #f87171;">Alert — Insufficient Margin</span>
+        {% endif %}
+        <p style="color:var(--text-muted);font-size:.78rem;margin-top:.75rem;margin-bottom:0;">SEI standard threshold: 18%</p>
+        {% endwith %}
+      </div>
+    </div>
+
+  </div><!-- /col left -->
+
+  <!-- ═══ RIGHT COLUMN — Breakdown & Financials ════════════════════════════ -->
+  <div class="col-lg-8">
+
+    <!-- Elemental Cost Breakdown -->
+    <div class="sei-panel mb-4">
+      <div class="panel-header">
+        <h2 class="panel-title">Elemental Cost Breakdown</h2>
+      </div>
+      <div class="table-responsive">
+        {% with total=estimate.quotation_subtotal %}
+        <table class="sei-table w-100">
+          <thead>
+            <tr>
+              <th>Element</th>
+              <th>Description</th>
+              <th class="text-end">Cost £</th>
+              <th class="text-end">% of Net</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="table-code" style="font-family:var(--font-mono);color:var(--sei-gold);">E1</span></td>
+              <td style="color:var(--text-primary);">Demolition &amp; Strip-Out</td>
+              <td class="text-end" style="font-family:var(--font-mono);">£{{ estimate.demolition_stripout|floatformat:2 }}</td>
+              <td class="text-end" style="color:var(--text-secondary);">
+                {% if total %}{% widthratio estimate.demolition_stripout total 100 %}%{% else %}—{% endif %}
+              </td>
+            </tr>
+            <tr>
+              <td><span class="table-code" style="font-family:var(--font-mono);color:var(--sei-gold);">E2</span></td>
+              <td style="color:var(--text-primary);">Bespoke Joinery — Wembley Unit</td>
+              <td class="text-end" style="font-family:var(--font-mono);">£{{ estimate.joinery_bespoke_cost|floatformat:2 }}</td>
+              <td class="text-end" style="color:var(--text-secondary);">
+                {% if total %}{% widthratio estimate.joinery_bespoke_cost total 100 %}%{% else %}—{% endif %}
+              </td>
+            </tr>
+            <tr>
+              <td><span class="table-code" style="font-family:var(--font-mono);color:var(--sei-gold);">E3</span></td>
+              <td style="color:var(--text-primary);">MEP Engineering (M&amp;E + Plumbing)</td>
+              <td class="text-end" style="font-family:var(--font-mono);">£{{ estimate.mep_engineering_cost|floatformat:2 }}</td>
+              <td class="text-end" style="color:var(--text-secondary);">
+                {% if total %}{% widthratio estimate.mep_engineering_cost total 100 %}%{% else %}—{% endif %}
+              </td>
+            </tr>
+            <tr>
+              <td><span class="table-code" style="font-family:var(--font-mono);color:var(--sei-gold);">E4</span></td>
+              <td style="color:var(--text-primary);">Finishes, Drylining &amp; Flooring</td>
+              <td class="text-end" style="font-family:var(--font-mono);">£{{ estimate.finishes_drylining_cost|floatformat:2 }}</td>
+              <td class="text-end" style="color:var(--text-secondary);">
+                {% if total %}{% widthratio estimate.finishes_drylining_cost total 100 %}%{% else %}—{% endif %}
+              </td>
+            </tr>
+            <tr>
+              <td><span class="table-code" style="font-family:var(--font-mono);color:var(--sei-gold);">E5</span></td>
+              <td style="color:var(--text-primary);">Preliminaries &amp; Site Management</td>
+              <td class="text-end" style="font-family:var(--font-mono);">£{{ estimate.preliminaries_management_cost|floatformat:2 }}</td>
+              <td class="text-end" style="color:var(--text-secondary);">
+                {% if total %}{% widthratio estimate.preliminaries_management_cost total 100 %}%{% else %}—{% endif %}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        {% endwith %}
+      </div>
+    </div>
+
+    <!-- Financial Summary -->
+    <div class="sei-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Financial Summary</h2>
+      </div>
+      <div class="p-4">
+        <table style="width:100%;border-collapse:collapse;">
+          <tbody>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+              <td style="padding:.6rem 0;color:var(--text-secondary);">Elemental Sub-Total</td>
+              <td style="padding:.6rem 0;text-align:right;font-family:var(--font-mono);color:var(--text-primary);">
+                £{{ estimate.quotation_subtotal|floatformat:2 }}
+              </td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+              <td style="padding:.6rem 0;color:var(--text-secondary);">
+                Contingency ({{ estimate.contingency_percent }}%)
+                <small style="color:var(--text-muted);"> — includes Prelims</small>
+              </td>
+              <td style="padding:.6rem 0;text-align:right;font-family:var(--font-mono);color:var(--text-secondary);">
+                calculated
+              </td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-subtle);">
+              <td style="padding:.6rem 0;color:var(--text-secondary);">VAT at 20%</td>
+              <td style="padding:.6rem 0;text-align:right;font-family:var(--font-mono);color:var(--text-secondary);">
+                £{{ estimate.vat_amount|floatformat:2 }}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:1rem 0 .5rem;color:var(--text-primary);font-size:1.1rem;font-weight:700;">
+                Grand Total (inc VAT)
+              </td>
+              <td style="padding:1rem 0 .5rem;text-align:right;font-family:var(--font-mono);color:var(--sei-gold);font-size:1.4rem;font-weight:800;">
+                £{{ estimate.grand_total_inc_vat|floatformat:2 }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /col right -->
+</div><!-- /row -->
+{% endblock %}

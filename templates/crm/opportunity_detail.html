@@ -1,0 +1,609 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ opp.title }}{% endblock %}
+{% block page_title %}Fit-Out Dossier{% endblock %}
+
+{% block content %}
+<!-- Stage Chevron Navigation Tracker -->
+<div class="stage-chevrons">
+    {% for code, label in stages %}
+    <div class="stage-step {% if opp.stage == code %}active{% elif opp.stage_order > forloop.counter %}passed{% endif %}"
+         data-opp-id="{{ opp.id }}"
+         data-stage="{{ code }}"
+         title="Click to transition to {{ label }}">
+        {{ forloop.counter }}. {{ label|truncatechars:18 }}
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Opportunity Dossier Header -->
+<div class="sei-panel" style="margin-bottom: 24px; position: relative;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px;">
+        <div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                <span class="brand-badge" style="font-size: 13px; padding: 4px 10px;">{{ opp.client.brand_name }}</span>
+                <span style="font-size: 13px; color: var(--text-secondary); font-family: var(--font-mono);">
+                    ID: SEI-{{ opp.id|stringformat:"04d" }} • {{ opp.site_address }}
+                </span>
+            </div>
+            <h1 style="font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 12px; letter-spacing: -0.3px;">
+                {{ opp.title }}
+            </h1>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 11.5px; font-family: var(--font-mono);">
+                <span class="meta-pill"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg> {{ opp.square_footage }} Sq Ft</span>
+                <span class="meta-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg> {{ opp.get_project_type_display|truncatechars:28 }}</span>
+                <span class="meta-pill"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Lead: {{ opp.lead_owner }}</span>
+                <span class="meta-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> {{ opp.get_lead_source_display }}</span>
+            </div>
+        </div>
+
+        <!-- Stage Controller & Gate Status Badges -->
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 12px;">
+            <div style="font-size: 28px; font-weight: 800; font-family: var(--font-mono); color: var(--sei-gold); letter-spacing: -0.5px;">
+                £{{ opp.estimated_value|floatformat:0 }}
+            </div>
+            
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <label style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); font-weight: 700;">Pipeline Stage:</label>
+                <select class="form-control" style="width: auto; padding: 6px 12px; font-size: 12px; font-weight: 600;" onchange="updateOpportunityStage({{ opp.id }}, this.value)">
+                    {% for code, label in stages %}
+                    <option value="{{ code }}" {% if opp.stage == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 6px;">
+                <span class="gate-badge {% if gate1.passed %}pass{% else %}alert{% endif %}">
+                    Gate 1 Handover: {% if gate1.passed %}Passed ✓{% else %}Pending{% endif %}
+                </span>
+                <span class="gate-badge {% if gate2.passed %}pass{% else %}alert{% endif %}">
+                    Gate 2 Legal: {% if gate2.passed %}Passed ✓{% else %}Pending{% endif %}
+                </span>
+                <span class="gate-badge {% if gate3.passed %}pass{% else %}alert{% endif %}">
+                    Gate 3 Sign-Off: {% if gate3.passed %}Passed ✓{% else %}Pending{% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation Tabs -->
+<div class="sei-tabs">
+    <button class="tab-btn active" data-tab="tab-overview">Overview & Brief</button>
+    <button class="tab-btn" data-tab="tab-gates">Quality Gates (1, 2, 3)</button>
+    <button class="tab-btn" data-tab="tab-estimate">Estimate & AI Scope Interrogation</button>
+    <button class="tab-btn" data-tab="tab-departments">5-Department Feeds ({{ updates.count }})</button>
+    <button class="tab-btn" data-tab="tab-sow">AI Schedule of Works (SOW)</button>
+</div>
+
+<!-- Tab 1: Overview & Plaud AI Brief -->
+<div id="tab-overview" class="tab-pane active">
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+        <div class="sei-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></span> Plaud AI Site Meeting Audio Brief
+                </div>
+                <span class="page-badge">AI Note-Taker Sync</span>
+            </div>
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 18px; margin-bottom: 22px; font-size: 13.5px; line-height: 1.6; color: var(--text-primary);">
+                {{ opp.plaud_site_audio_summary|default:"No Plaud audio notes recorded for this site visit yet." }}
+            </div>
+
+            <div class="panel-title" style="margin-bottom: 12px; font-size: 14px;">
+                <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></span> Client Scope of Works & Technical Brief
+            </div>
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 18px; font-size: 13.5px; line-height: 1.6; color: var(--text-secondary);">
+                {{ opp.scope_of_works_brief|default:"Detailed scope brief pending survey." }}
+            </div>
+        </div>
+
+        <!-- Microsoft Ecosystem & Client Connections -->
+        <div>
+            <div class="sei-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span> Microsoft 365 Assets
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 14px; font-size: 12.5px;">
+                    <div>
+                        <span style="color: var(--text-muted); display: block; font-size: 11px; margin-bottom: 4px; font-weight: 700;">SharePoint Project Drive:</span>
+                        <a href="{{ opp.sharepoint_folder_url }}" target="_blank" style="color: var(--sei-gold); word-break: break-all; text-decoration: none; font-weight: 600;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> Open SEI SharePoint Project Drive ↗
+                        </a>
+                    </div>
+                    <div style="border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+                        <span style="color: var(--text-muted); display: block; font-size: 11px; margin-bottom: 4px; font-weight: 700;">Active Master Estimate:</span>
+                        <span style="font-family: var(--font-mono); color: var(--text-primary); font-weight: 600;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> {{ opp.excel_estimate_filename }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sei-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span> Client Contact
+                    </div>
+                </div>
+                {% if opp.primary_contact %}
+                <div style="font-size: 13px;">
+                    <div style="font-weight: 800; color: var(--text-primary); font-size: 14px;">{{ opp.primary_contact.first_name }} {{ opp.primary_contact.last_name }}</div>
+                    <div style="color: var(--sei-gold); font-size: 12px; margin-bottom: 8px; font-weight: 600;">{{ opp.primary_contact.get_role_display }}</div>
+                    <div style="color: var(--text-secondary); line-height: 1.6;">
+                        <div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> {{ opp.primary_contact.email }}</div>
+                        <div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> {{ opp.primary_contact.phone }}</div>
+                    </div>
+                </div>
+                {% else %}
+                <p style="color: var(--text-muted); font-size: 12.5px;">No primary contact assigned.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tab 2: Quality Gates (Gate 1, 2, 3) -->
+<div id="tab-gates" class="tab-pane">
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Gate 1: Sales & Estimation Handover -->
+        <div class="sei-panel" style="border-left: 5px solid {% if gate1.passed %}var(--gate-pass){% else %}var(--gate-alert){% endif %};">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">
+                        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span> Gate 1: Sales & Estimation Handover Review
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                        Mandatory quality check: Blocks a deal from winning until Incoming Services & Design Pack are verified.
+                    </p>
+                </div>
+                <span class="gate-badge {% if gate1.passed %}pass{% else %}alert{% endif %}">
+                    {% if gate1.passed %}VERIFIED PASSED ✓{% else %}CONDITIONS PENDING{% endif %}
+                </span>
+            </div>
+
+            <form id="gate1-form" onsubmit="saveGate(event, {{ opp.id }}, 1)">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
+                    <div class="form-group">
+                        <label class="form-label">Incoming Electrical Supply</label>
+                        <select name="incoming_power_status" class="form-control">
+                            {% for code, label in gate1.POWER_OPTIONS %}
+                            <option value="{{ code }}" {% if gate1.incoming_power_status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Gas Meter Capacity</label>
+                        <select name="gas_meter_status" class="form-control">
+                            {% for code, label in gate1.GAS_OPTIONS %}
+                            <option value="{{ code }}" {% if gate1.gas_meter_status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Water Pressure & Drainage</label>
+                        <select name="water_drainage_status" class="form-control">
+                            {% for code, label in gate1.WATER_OPTIONS %}
+                            <option value="{{ code }}" {% if gate1.water_drainage_status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">In-House Design Pack Status</label>
+                        <select name="design_pack_status" class="form-control">
+                            {% for code, label in gate1.DESIGN_STATUS %}
+                            <option value="{{ code }}" {% if gate1.design_pack_status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Modern iOS Style Switches -->
+                <div style="display: flex; gap: 32px; flex-wrap: wrap; margin: 18px 0; padding: 18px; background: var(--bg-surface); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                    <label class="sei-switch">
+                        <input type="checkbox" name="joinery_workshop_capacity_reserved" value="true" {% if gate1.joinery_workshop_capacity_reserved %}checked{% endif %}>
+                        <span class="sei-slider"></span>
+                        <span class="switch-label">Wembley In-House Joinery Slot Reserved</span>
+                    </label>
+
+                    <label class="sei-switch">
+                        <input type="checkbox" name="mep_engineering_scope_signed_off" value="true" {% if gate1.mep_engineering_scope_signed_off %}checked{% endif %}>
+                        <span class="sei-slider"></span>
+                        <span class="switch-label">MEP Engineering Director Verification</span>
+                    </label>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 16px;">
+                    <span style="font-size: 11.5px; color: var(--text-muted); font-family: var(--font-mono);">
+                        Audited by: {{ gate1.verified_by|default:"Unverified" }}
+                    </span>
+                    <button type="submit" class="btn btn-sei btn-sm">Update & Validate Gate 1</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Gate 2: Statutory Clearances -->
+        <div class="sei-panel" style="border-left: 5px solid {% if gate2.passed %}var(--gate-pass){% else %}var(--gate-alert){% endif %};">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">
+                        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><line x1="12" y1="3" x2="12" y2="21"/><path d="M3 7h18"/></svg></span> Gate 2: Statutory & Legal Clearances
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                        Tracks automatic countdowns for Listed Building Consent, License to Alter, and Party Wall Agreements.
+                    </p>
+                </div>
+                <span class="gate-badge {% if gate2.passed %}pass{% else %}alert{% endif %}">
+                    {% if gate2.passed %}CLEARANCES GRANTED ✓{% else %}PENDING LEGAL CLEARANCE{% endif %}
+                </span>
+            </div>
+
+            <form id="gate2-form" onsubmit="saveGate(event, {{ opp.id }}, 2)">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
+                    <div class="form-group">
+                        <label class="form-label">Landlord License to Alter (LtA)</label>
+                        <select name="license_to_alter_status" class="form-control">
+                            {% for code, label in gate2.CLEARANCE_STATUS %}
+                            <option value="{{ code }}" {% if gate2.license_to_alter_status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Party Wall Awards</label>
+                        <select name="party_wall_status" class="form-control">
+                            {% for code, label in gate2.CLEARANCE_STATUS %}
+                            <option value="{{ code }}" {% if gate2.party_wall_status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 32px; flex-wrap: wrap; margin: 18px 0; padding: 18px; background: var(--bg-surface); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                    <label class="sei-switch">
+                        <input type="checkbox" name="is_listed_property" value="true" {% if gate2.is_listed_property %}checked{% endif %}>
+                        <span class="sei-slider"></span>
+                        <span class="switch-label">Grade Listed Property</span>
+                    </label>
+
+                    <label class="sei-switch">
+                        <input type="checkbox" name="building_control_lodged" value="true" {% if gate2.building_control_lodged %}checked{% endif %}>
+                        <span class="sei-slider"></span>
+                        <span class="switch-label">Building Control Notice Lodged</span>
+                    </label>
+
+                    <label class="sei-switch">
+                        <input type="checkbox" name="cdm_principal_contractor_signed" value="true" {% if gate2.cdm_principal_contractor_signed %}checked{% endif %}>
+                        <span class="sei-slider"></span>
+                        <span class="switch-label">SEI CDM 2015 Principal Contractor</span>
+                    </label>
+                </div>
+
+                <div style="text-align: right; border-top: 1px solid var(--border-subtle); padding-top: 16px;">
+                    <button type="submit" class="btn btn-sei btn-sm">Update & Validate Gate 2</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Gate 3: Sign-Off & Knowledge Loop -->
+        <div class="sei-panel" style="border-left: 5px solid {% if gate3.passed %}var(--gate-pass){% else %}var(--text-muted){% endif %};">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">
+                        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span> Gate 3: Sign-Off & Knowledge Loop
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                        Mandates capturing "Value Engineering Decisions" and "Project Learnings" before project archiving.
+                    </p>
+                </div>
+                <span class="gate-badge {% if gate3.passed %}pass{% else %}alert{% endif %}">
+                    {% if gate3.passed %}POST-MORTEM COMPLETE ✓{% else %}PENDING FINAL CLOSE{% endif %}
+                </span>
+            </div>
+
+            <form id="gate3-form" onsubmit="saveGate(event, {{ opp.id }}, 3)">
+                <div class="form-group">
+                    <label class="form-label">
+                        <span>Value Engineering Decisions (Mandatory for archive)</span>
+                        <span class="label-hint">What material substitutions or layout changes saved budget?</span>
+                    </label>
+                    <textarea name="value_engineering_decisions" class="form-control" placeholder="Detail material and layout substitutions made during execution...">{{ gate3.value_engineering_decisions }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span>Project Learnings & Takeaways (Mandatory)</span>
+                        <span class="label-hint">What went smoothly? What caused site delays? How to calibrate future tenders?</span>
+                    </label>
+                    <textarea name="project_learnings" class="form-control" placeholder="What accelerated the build? What site delays occurred? How should future tenders be calibrated?">{{ gate3.project_learnings }}</textarea>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 16px;">
+                    <label class="sei-switch">
+                        <input type="checkbox" name="client_practical_completion_signed" value="true" {% if gate3.client_practical_completion_signed %}checked{% endif %}>
+                        <span class="sei-slider"></span>
+                        <span class="switch-label">Practical Completion Certificate Signed</span>
+                    </label>
+                    <button type="submit" class="btn btn-sei btn-sm">Save Gate 3 Post-Mortem</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Tab 3: Estimate & Scope Risk Interrogation -->
+<div id="tab-estimate" class="tab-pane">
+    <div class="sei-panel">
+        <div class="panel-header">
+            <div>
+                <div class="panel-title">
+                    <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span> Azure OpenAI Scope Risk Interrogator
+                </div>
+                <span style="font-size: 12px; color: var(--text-secondary);">
+                    Audit of master spreadsheet vs commercial fit-out brief
+                </span>
+            </div>
+            {% if latest_audit %}
+            <span class="gate-badge {% if latest_audit.risk_score < 30 %}pass{% elif latest_audit.risk_score < 60 %}alert{% else %}block{% endif %}" style="font-size: 13px; padding: 6px 14px;">
+                Risk Score: {{ latest_audit.risk_score }}/100
+            </span>
+            {% endif %}
+        </div>
+
+        {% if latest_audit %}
+        <!-- Breakdown Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 26px;">
+            <div style="background: var(--bg-surface); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">Bespoke Joinery</div>
+                <div style="font-size: 17px; font-weight: 800; color: var(--sei-gold); font-family: var(--font-mono);">£{{ latest_audit.joinery_bespoke_subtotal|floatformat:0 }}</div>
+            </div>
+            <div style="background: var(--bg-surface); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">MEP Engineering</div>
+                <div style="font-size: 17px; font-weight: 800; color: var(--blueprint-blue); font-family: var(--font-mono);">£{{ latest_audit.mep_hvac_subtotal|floatformat:0 }}</div>
+            </div>
+            <div style="background: var(--bg-surface); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">Finishes & Cladding</div>
+                <div style="font-size: 17px; font-weight: 800; color: var(--text-primary); font-family: var(--font-mono);">£{{ latest_audit.finishes_drylining_flooring|floatformat:0 }}</div>
+            </div>
+            <div style="background: var(--bg-surface); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">Prelims & Mgmt</div>
+                <div style="font-size: 17px; font-weight: 800; color: var(--text-primary); font-family: var(--font-mono);">£{{ latest_audit.preliminaries_management|floatformat:0 }}</div>
+            </div>
+            <div style="background: var(--bg-surface); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">Contingency Sum</div>
+                <div style="font-size: 17px; font-weight: 800; color: var(--gate-alert); font-family: var(--font-mono);">£{{ latest_audit.contingency_sum|floatformat:0 }}</div>
+            </div>
+        </div>
+
+        <!-- AI Flagged Scope Risks -->
+        <div style="margin-bottom: 26px;">
+            <h3 style="font-size: 14px; font-weight: 800; color: var(--text-primary); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> AI Flagged Scope Deficits & Commercial Risks
+            </h3>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                {% for risk in latest_audit.get_flagged_risks %}
+                <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-left: 4px solid {% if risk.severity == 'HIGH' %}var(--gate-block){% else %}var(--gate-alert){% endif %}; border-radius: var(--radius-sm); padding: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <span style="font-size: 11px; font-family: var(--font-mono); font-weight: 800; color: {% if risk.severity == 'HIGH' %}var(--gate-block){% else %}var(--gate-alert){% endif %};">
+                            [{{ risk.severity }} RISK] {{ risk.category }}
+                        </span>
+                    </div>
+                    <div style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">
+                        {{ risk.issue }}
+                    </div>
+                    <div style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5;">
+                        {{ risk.detail }}
+                    </div>
+                </div>
+                {% empty %}
+                <p style="color: var(--text-muted); font-size: 13px;">No critical risks detected in current estimate version.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Estimator Recommendations -->
+        <div>
+            <h3 style="font-size: 14px; font-weight: 800; color: var(--text-primary); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg> Recommended Adjustments for Estimators
+            </h3>
+            <ul style="padding-left: 20px; color: var(--text-secondary); font-size: 13px; line-height: 1.7;">
+                {% for rec in latest_audit.get_recommendations %}
+                <li>{{ rec }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% else %}
+        <p style="color: var(--text-muted); font-size: 13px;">No estimate audit available yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Tab 4: 5-Department Collaboration Stream -->
+<div id="tab-departments" class="tab-pane">
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+        <div class="sei-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span> Cross-Department Dossier History
+                </div>
+                <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">
+                    5-Department Context Link
+                </span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                {% for update in updates %}
+                <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span style="font-size: 11px; font-family: var(--font-mono); padding: 3px 8px; border-radius: 4px; background: rgba(245, 183, 0, 0.12); color: var(--sei-gold); font-weight: 700;">
+                            {{ update.get_department_display }}
+                        </span>
+                        <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">
+                            {{ update.created_at|date:"d M Y H:i" }} • By {{ update.author_name }}
+                        </span>
+                    </div>
+                    <div style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">
+                        {{ update.headline }}
+                    </div>
+                    <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+                        {{ update.details }}
+                    </p>
+                    {% if update.sharepoint_asset_url %}
+                    <div style="margin-top: 10px;">
+                        <a href="{{ update.sharepoint_asset_url }}" target="_blank" style="font-size: 12px; color: var(--sei-gold); text-decoration: none; font-weight: 600;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> Document Attachment ↗
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p style="color: var(--text-muted); font-size: 13px;">No department notes logged yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Add Department Update Form -->
+        <div class="sei-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span> Post Context Update
+                </div>
+            </div>
+
+            <form id="dept-update-form" onsubmit="postDepartmentUpdate(event, {{ opp.id }})">
+                <div class="form-group">
+                    <label class="form-label">Department</label>
+                    <select name="department" class="form-control" required>
+                        <option value="DESIGN">Design & Space Planning</option>
+                        <option value="SIGNAGE">Bespoke Signage</option>
+                        <option value="PLANNING">Planning & Clearances</option>
+                        <option value="PROJECT_MANAGEMENT">Project Management</option>
+                        <option value="ENGINEERING">Joinery & MEP Engineering</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Your Name</label>
+                    <input type="text" name="author_name" value="Tony Williams" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Headline / Subject</label>
+                    <input type="text" name="headline" placeholder="e.g. 3-Phase switchboard approval" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Operational Details</label>
+                    <textarea name="details" class="form-control" placeholder="Context, site findings or next steps..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">SharePoint / File Link (Optional)</label>
+                    <input type="url" name="sharepoint_asset_url" placeholder="https://seiuk.sharepoint.com/..." class="form-control">
+                </div>
+
+                <button type="submit" class="btn btn-sei btn-sm" style="width: 100%; justify-content: center;">
+                    <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span> Post Cross-Department Update
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Tab 5: AI Schedule of Works -->
+<div id="tab-sow" class="tab-pane">
+    <div class="sei-panel">
+        <div class="panel-header">
+            <div>
+                <div class="panel-title">
+                    <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> AI-Synthesized Schedule of Works
+                </div>
+                <span style="font-size: 12px; color: var(--text-secondary);">
+                    Duration: {{ sow_data.total_duration }} • Total Area: {{ sow_data.square_footage }} sq ft
+                </span>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="window.print()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Print / Export SOW
+            </button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 18px;">
+            {% for phase in sow_data.phases %}
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px;">
+                    <div>
+                        <span style="font-size: 11px; font-family: var(--font-mono); color: var(--sei-gold); font-weight: 800;">
+                            PHASE 0{{ phase.phase_number }}
+                        </span>
+                        <h4 style="font-size: 15px; font-weight: 800; color: var(--text-primary);">
+                            {{ phase.title }}
+                        </h4>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="font-size: 12px; font-family: var(--font-mono); color: var(--blueprint-blue); display: block; font-weight: 700;">
+                            {{ phase.timeline }}
+                        </span>
+                        <span style="font-size: 11px; color: var(--text-muted);">{{ phase.team_responsible }}</span>
+                    </div>
+                </div>
+
+                <ul style="padding-left: 20px; color: var(--text-secondary); font-size: 13px; line-height: 1.7;">
+                    {% for task in phase.tasks %}
+                    <li>{{ task }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function saveGate(e, oppId, gateNum) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const csrfToken = getCookie('csrftoken');
+
+    fetch(`/api/opportunities/${oppId}/gate/${gateNum}/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrfToken },
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            showToast(`Gate ${gateNum} updated! Status: ${data.passed ? 'PASSED ✓' : 'PENDING'}`, data.passed ? 'success' : 'info');
+            setTimeout(() => window.location.reload(), 450);
+        } else {
+            showToast('Error updating gate: ' + (data.error || 'Check fields'), 'error');
+        }
+    });
+}
+
+function postDepartmentUpdate(e, oppId) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const csrfToken = getCookie('csrftoken');
+
+    fetch(`/api/opportunities/${oppId}/department-update/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrfToken },
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Context update posted across 5 departments!', 'success');
+            setTimeout(() => window.location.reload(), 400);
+        }
+    });
+}
+</script>
+{% endblock %}

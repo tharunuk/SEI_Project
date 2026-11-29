@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if client %}{{ client.brand_name }} | Fit-Out Client Portal{% else %}Client Portal{% endif %}{% endblock %}
+{% block page_title %}{% if client %}{{ client.brand_name }} Project Hub{% else %}Client Portal{% endif %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .client-project-details { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr) !important; }
+    .client-project-details > div { min-width: 0; }
+    .client-gate-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .client-gate-summary > div { min-width: 0; }
+    @media (max-width: 900px) {
+        .client-project-details { grid-template-columns: minmax(0, 1fr) !important; }
+        .client-gate-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+        .client-project-header { align-items: flex-start !important; flex-direction: column; }
+        .client-portal-banner { padding: 18px !important; }
+        .client-project-panel { padding: 16px !important; }
+        .client-gate-summary { grid-template-columns: minmax(0, 1fr); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if client %}
+<!-- Client Welcome Banner -->
+<div class="sei-panel client-portal-banner" style="background: linear-gradient(135deg, var(--bg-card), rgba(59, 130, 246, 0.08)); border-left: 5px solid var(--sei-gold); margin-bottom: 28px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+        <div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                <span class="brand-badge" style="font-size: 13px; padding: 4px 10px;">{{ client.brand_name }}</span>
+                <span style="font-size: 12px; color: var(--text-secondary); font-family: var(--font-mono);">
+                    Client Account • {{ client.name }}
+                </span>
+            </div>
+            <h1 style="font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">
+                Welcome, {{ request.user.first_name|default:client.brand_name }}
+            </h1>
+            <p style="font-size: 13px; color: var(--text-secondary); max-width: 600px; line-height: 1.5;">
+                Track each project’s current stage, target handover, gate sign-offs, and updates from the SEI site team.
+            </p>
+        </div>
+
+        <div class="client-contact-card" style="background: var(--bg-surface); padding: 16px 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); text-align: right;">
+            <div style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase;">Your SEI Account Contact</div>
+            {% if client.assigned_agent %}
+            <div style="font-size: 15px; font-weight: 800; color: var(--sei-gold); margin-top: 2px;">{{ client.assigned_agent.get_full_name|default:client.assigned_agent.username }}</div>
+            {% if client.assigned_agent.email %}<a href="mailto:{{ client.assigned_agent.email }}" style="font-size: 12px; color: var(--text-secondary); margin-top: 4px; display: inline-block;">{{ client.assigned_agent.email }}</a>{% else %}<div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Contact details not added yet</div>{% endif %}
+            {% else %}
+            <div style="font-size: 15px; font-weight: 800; color: var(--sei-gold); margin-top: 2px;">{{ sei_settings.director_name|default:client.account_owner|default:"SEI Project Team" }}</div>
+            {% if sei_settings.director_email %}<a href="mailto:{{ sei_settings.director_email }}" style="font-size: 12px; color: var(--text-secondary); margin-top: 4px; display: inline-block;">{{ sei_settings.director_email }}</a>{% else %}<div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Contact details not added yet</div>{% endif %}
+            {% endif %}
+        </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Fit-Out Projects List for this Brand -->
+<h2 style="font-size: 16px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; color: var(--text-primary); display: flex; align-items: center; gap: 10px;">
+    <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M2 20h20"/><path d="M5 20V8l7-5 7 5v12"/></svg></span> Your Fit-Out Projects ({{ opportunities.count }})
+</h2>
+
+<div style="display: flex; flex-direction: column; gap: 24px; margin-bottom: 32px;">
+    {% for opp in opportunities %}
+    <div class="sei-panel client-project-panel" style="margin-bottom: 0;">
+        <div class="panel-header client-project-header" style="margin-bottom: 16px; padding-bottom: 12px;">
+            <div>
+                <h3 style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">
+                    {{ opp.title }}
+                </h3>
+                <span style="font-size: 12.5px; color: var(--text-secondary);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> {{ opp.site_address }} • <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg> {{ opp.square_footage }} sq ft • {{ opp.get_project_type_display }}
+                </span>
+            </div>
+            <div>
+                <span class="gate-badge pass" style="font-size: 12px; padding: 6px 14px;">
+                    Current Status: {{ opp.get_stage_display }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Project Progress Stepper -->
+        <div style="margin-bottom: 22px;">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); color: var(--text-muted); margin-bottom: 6px;">
+                <span>Progression: Step {{ opp.stage_order }} of 10</span>
+                <span>Target Handover: {{ opp.target_handover_date|date:"d M Y"|default:"TBC" }}</span>
+            </div>
+            <div style="width: 100%; height: 8px; background: var(--bg-surface); border-radius: 4px; overflow: hidden; border: 1px solid var(--border-subtle);">
+                <div style="width: {% widthratio opp.stage_order 10 100 %}%; height: 100%; background: linear-gradient(90deg, var(--blueprint-blue), var(--sei-gold)); border-radius: 4px; transition: width 0.4s ease;"></div>
+            </div>
+        </div>
+
+        <div class="client-gate-summary" style="display:grid; gap:10px; margin:18px 0 22px;">
+            <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:12px 14px;">
+                <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; font-family:var(--font-mono);">Gate 1 · Design & Utilities</div>
+                <div style="font-size:13px; font-weight:700; color:var(--text-primary); margin-top:5px;">{% if opp.gate1_handover %}{% if opp.gate1_handover.passed %}Signed off{% else %}In progress{% endif %}{% else %}Not started{% endif %}</div>
+            </div>
+            <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:12px 14px;">
+                <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; font-family:var(--font-mono);">Gate 2 · Statutory Clearances</div>
+                <div style="font-size:13px; font-weight:700; color:var(--text-primary); margin-top:5px;">{% if opp.gate2_clearance %}{% if opp.gate2_clearance.passed %}Signed off{% else %}In progress{% endif %}{% else %}Not started{% endif %}</div>
+            </div>
+            <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:12px 14px;">
+                <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; font-family:var(--font-mono);">Gate 3 · Practical Completion</div>
+                <div style="font-size:13px; font-weight:700; color:var(--text-primary); margin-top:5px;">{% if opp.gate3_postmortem %}{% if opp.gate3_postmortem.client_practical_completion_signed %}Client sign-off recorded{% else %}In progress{% endif %}{% else %}Not started{% endif %}</div>
+            </div>
+        </div>
+
+        <div class="client-project-details" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+            <!-- Scope Brief & Live Updates -->
+            <div>
+                <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 16px;">
+                    <div style="font-size: 12px; font-weight: 700; color: var(--sei-gold); text-transform: uppercase; margin-bottom: 6px; font-family: var(--font-mono);">
+                        Approved Fit-Out Scope
+                    </div>
+                    <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+                        {{ opp.scope_of_works_brief|default:"Turnkey commercial fit-out comprising front-of-house counters, partitioning, MEP installation, and architectural finishes." }}
+                    </p>
+                </div>
+
+                <!-- Latest Site Milestone Updates -->
+                <div style="font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg> Recent Project Updates from SEI Site Team
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    {% for update in opp.department_updates.all|slice:":3" %}
+                    <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <span style="font-size: 11px; font-family: var(--font-mono); color: var(--blueprint-blue); font-weight: 700;">
+                                {{ update.get_department_display }}
+                            </span>
+                            <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">
+                                {{ update.created_at|date:"d M Y" }}
+                            </span>
+                        </div>
+                        <div style="font-size: 13px; font-weight: 600; color: var(--text-primary);">{{ update.headline }}</div>
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px; line-height: 1.4;">{{ update.details }}</div>
+                    </div>
+                    {% empty %}
+                    <p style="color: var(--text-muted); font-size: 12.5px;">No site updates posted yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Handover & Contact Card -->
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 16px;">
+                    <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; font-family: var(--font-mono); margin-bottom: 8px;">
+                        Direct Trades Assurance
+                    </div>
+                    <ul style="padding-left: 18px; color: var(--text-secondary); font-size: 12px; line-height: 1.6;">
+                        <li>100% In-house site trades (No subcontracting delays)</li>
+                        <li>Bespoke joinery manufactured in Wembley workshop</li>
+                        <li>CDM 2015 Health & Safety compliant</li>
+                        <li>NICEIC electrical & building control certified</li>
+                    </ul>
+                </div>
+
+                <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 16px;">
+                    <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; font-family: var(--font-mono); margin-bottom: 8px;">
+                        Need Scope Adjustments?
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.5;">
+                        Contact your dedicated SEI lead director directly to discuss layout variations or schedule requests.
+                    </p>
+                    <a href="mailto:{% if client.assigned_agent and client.assigned_agent.email %}{{ client.assigned_agent.email }}{% else %}{{ sei_settings.director_email }}{% endif %}?subject={{ opp.title|urlencode }}%20-%20Client%20Enquiry" class="btn btn-sei btn-sm" style="width: 100%; justify-content: center;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Message {% if client.assigned_agent %}{{ client.assigned_agent.get_full_name|default:client.assigned_agent.username }}{% else %}SEI Project Team{% endif %}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="sei-panel" style="text-align: center; padding: 40px; color: var(--text-muted);">
+        No live fit-out projects are currently linked to this account.
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="sei-panel" style="text-align:center; padding:48px 24px;">
+    <h1 style="font-size:20px; font-weight:800; color:var(--text-primary); margin-bottom:10px;">Your client account isn’t linked yet</h1>
+    <p style="font-size:14px; color:var(--text-secondary); max-width:520px; margin:0 auto; line-height:1.6;">
+        Please contact the SEI team so they can connect your login to your organisation. Once it’s linked, your projects and updates will appear here.
+    </p>
+</div>
+{% endif %}
+{% endblock %}

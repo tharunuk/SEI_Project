@@ -1,0 +1,25 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500 — System Error | South Eastern Interiors UK</title>
+    <link rel="stylesheet" href="{% static 'css/sei_atelier.css' %}">
+</head>
+<body style="display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px;">
+    <div class="sei-panel" style="max-width:520px; width:100%; text-align:center; padding:42px 32px; border-top:4px solid var(--gate-alert);">
+        <div style="width:56px; height:56px; margin:0 auto 18px; border-radius:14px; background:var(--gate-alert-bg); color:var(--gate-alert); display:flex; align-items:center; justify-content:center;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:12px; color:var(--gate-alert); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px;">Error 500</div>
+        <h1 style="font-size:24px; font-weight:800; color:var(--text-primary); margin-bottom:10px;">Unexpected Server Error</h1>
+        <p style="font-size:13.5px; color:var(--text-secondary); line-height:1.6; margin-bottom:26px;">
+            An unexpected error occurred while processing your request. Please retry or contact your SEI system administrator.
+        </p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <a href="/" class="btn btn-sei btn-sm">Return to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

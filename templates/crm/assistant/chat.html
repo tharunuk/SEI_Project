@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}SEI AI Business Assistant{% endblock %}
+
+{% block page_title %}SEI AI Assistant{% endblock %}
+
+{% block content %}
+
+{# ── Quick-Ask Chips ───────────────────────────────────────────────────────── #}
+<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+  <span style="font-size:12px; color:var(--text-muted); align-self:center; margin-right:4px;">Quick Ask:</span>
+  {% if request.user.is_staff %}
+  <button type="button" class="btn btn-outline btn-xs" onclick="askQuick('Which opportunities are overdue?')">Which opportunities are overdue?</button>
+  <button type="button" class="btn btn-outline btn-xs" onclick="askQuick('Show this week\'s meetings')">Show this week's meetings</button>
+  <button type="button" class="btn btn-outline btn-xs" onclick="askQuick('What projects need Gate 1 sign-off?')">What projects need Gate 1 sign-off?</button>
+  <button type="button" class="btn btn-outline btn-xs" onclick="askQuick('List high-priority follow-up tasks')">List high-priority follow-up tasks</button>
+  {% else %}
+  <button type="button" class="btn btn-outline btn-xs" onclick="askQuick('Show me updates on my project')">My project updates</button>
+  <button type="button" class="btn btn-outline btn-xs" onclick="askQuick('What meetings are coming up for my project?')">Upcoming meetings</button>
+  <button type="button" class="btn btn-outline btn-xs" onclick="askQuick('Can you explain the project stages to me?')">Project stages</button>
+  {% endif %}
+</div>
+
+{# ── Chat Container ────────────────────────────────────────────────────────── #}
+<div class="sei-panel" style="display:flex; flex-direction:column; min-height:calc(100vh - 220px);">
+
+  {# Chat Header #}
+  <div class="panel-header" style="flex-shrink:0;">
+    <span class="panel-title">
+      <span style="margin-right:8px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/></svg></span> AI Chat Session
+    </span>
+    <span style="font-size:12px; color:var(--gate-pass);">● Online</span>
+  </div>
+
+  {# Chat Window #}
+  <div
+    id="chat-window"
+    style="
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    "
+  >
+    {# Welcome Message #}
+    <div style="margin-bottom:16px; display:flex; gap:12px; align-items:flex-start;">
+      <div style="
+        width:32px; height:32px; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-size:14px; flex-shrink:0;
+        background:rgba(59,130,246,0.2);
+      "><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/></svg></div>
+      <div style="
+        background:var(--bg-surface);
+        border:1px solid var(--border-subtle);
+        border-radius:8px;
+        padding:12px 16px;
+        font-size:13.5px;
+        line-height:1.6;
+        color:var(--text-primary);
+        flex:1;
+      ">
+        Hi, I’m here to help. We can chat things through, explore an idea, or look at what’s happening across SEI’s projects. What’s on your mind?
+      </div>
+    </div>
+  </div>
+
+  {# ── Input Bar ──────────────────────────────────────────────────────────── #}
+  <div style="
+    flex-shrink:0;
+    border-top:1px solid var(--border-subtle);
+    padding:16px 20px;
+    background:var(--bg-card);
+  ">
+    <form id="chat-input-form" style="display:flex; gap:10px; align-items:center;">
+      {% csrf_token %}
+      <input
+        type="text"
+        id="chat-query"
+        class="form-control"
+        placeholder="Ask me anything, or tell me what you’re working on..."
+        autocomplete="off"
+        style="flex:1;"
+      >
+      <button type="submit" class="btn btn-sei" style="white-space:nowrap; flex-shrink:0;">
+        Ask AI ➔
+      </button>
+    </form>
+    <div style="margin-top:8px; font-size:11px; color:var(--text-muted);">
+      Press <kbd style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:3px; padding:1px 5px; font-family:var(--font-mono);">Enter</kbd> to submit &nbsp;·&nbsp; Responses are AI-generated and may not reflect live data.
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('chat-input-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const query = document.getElementById('chat-query').value.trim();
+    if (!query) return;
+    appendMessage('user', query);
+    document.getElementById('chat-query').value = '';
+    fetch('/api/assistant/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '',
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: 'query=' + encodeURIComponent(query)
+    }).then(r => r.json()).then(data => {
+        if (data.success) appendMessage('assistant', data.response);
+        else appendMessage('assistant', 'Error: ' + (data.error || 'Unknown error'));
+    }).catch(() => appendMessage('assistant', 'Network error. Please try again.'));
+});
+
+function formatMarkdownSafe(text) {
+    const escaped = String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    return escaped
+        .replace(/^### (.+)$/gm, '<h4 style="color:var(--sei-gold);font-size:14.5px;font-weight:800;margin:8px 0 4px;">$1</h4>')
+        .replace(/^## (.+)$/gm, '<h3 style="color:var(--sei-gold);font-size:15.5px;font-weight:800;margin:10px 0 4px;">$1</h3>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong style="color:var(--text-primary);">$1</strong>')
+        .replace(/`([^`]+)`/g, '<code style="background:rgba(245,183,0,0.12);color:var(--sei-gold);padding:1px 5px;border-radius:4px;font-family:var(--font-mono);">$1</code>')
+        .replace(/\n/g, '<br>');
+}
+
+function appendMessage(role, text) {
+    const win = document.getElementById('chat-window');
+    const div = document.createElement('div');
+    div.style.cssText = 'margin-bottom: 16px; display: flex; gap: 12px; align-items: flex-start;';
+    const avatar = document.createElement('div');
+    avatar.style.cssText = 'width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; background: ' + (role === 'user' ? 'rgba(245,183,0,0.2)' : 'rgba(59,130,246,0.2)') + ';';
+    avatar.innerHTML = role === 'user'
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/></svg>';
+    const bubble = document.createElement('div');
+    bubble.style.cssText = 'background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px 16px; font-size: 13.5px; line-height: 1.6; color: var(--text-primary); flex: 1;';
+    bubble.innerHTML = formatMarkdownSafe(text);
+    div.appendChild(avatar);
+    div.appendChild(bubble);
+    win.appendChild(div);
+    win.scrollTop = win.scrollHeight;
+}
+
+function askQuick(text) {
+    document.getElementById('chat-query').value = text;
+    document.getElementById('chat-input-form').dispatchEvent(new Event('submit'));
+}
+</script>
+{% endblock %}

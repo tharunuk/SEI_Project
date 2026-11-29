@@ -1,0 +1,311 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SEI Client Management System{% endblock %} | South Eastern Interiors UK</title>
+    <link rel="stylesheet" href="{% static 'css/sei_atelier.css' %}?v=20261125">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23F5B700'/><text x='50%' y='62%' font-size='46' font-family='sans-serif' font-weight='900' fill='%230B0E14' text-anchor='middle'>SEI</text></svg>">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Zoho-Inspired Left Sidebar Navigation (14 Modules) -->
+    <aside class="sei-sidebar">
+        <div class="sei-sidebar-brand">
+            <div class="brand-badge">SEI</div>
+            <div class="brand-info">
+                <h1>South Eastern</h1>
+                <p>Commercial Fit-Out Atelier</p>
+            </div>
+        </div>
+
+        <nav class="sei-nav">
+            {% if request.user.is_staff %}
+                <div class="sei-nav-heading">Commercial Operations</div>
+                <a href="{% url 'crm:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                    <span>1. Dashboard</span>
+                </a>
+                <a href="{% url 'crm:enquiry_list' %}" class="{% if 'enquiry' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                    <span>2. Enquiries</span>
+                    {% if new_enquiries_count %}<span class="nav-badge">{{ new_enquiries_count }}</span>{% endif %}
+                </a>
+                <a href="{% url 'crm:client_list' %}" class="{% if 'client' in request.resolver_match.url_name and request.resolver_match.url_name != 'client_portal' %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
+                    <span>3. Clients</span>
+                </a>
+                <a href="{% url 'crm:contact_list' %}" class="{% if 'contact' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>4. Contacts</span>
+                </a>
+                <a href="{% url 'crm:pipeline_board' %}" class="{% if request.resolver_match.url_name == 'pipeline_board' or 'opportunity' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg>
+                    <span>5. Opportunities (Kanban)</span>
+                </a>
+
+                <div class="sei-nav-heading">Activity & Workflows</div>
+                <a href="{% url 'crm:task_list' %}" class="{% if 'task' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    <span>6. Follow-ups & Tasks</span>
+                    {% if overdue_tasks_count %}<span class="nav-badge badge-alert">{{ overdue_tasks_count }}</span>{% endif %}
+                </a>
+                <a href="{% url 'crm:meeting_list' %}" class="{% if 'meeting' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>7. Meetings & Notes</span>
+                </a>
+
+                <div class="sei-nav-heading">Estimating & Delivery</div>
+                <a href="{% url 'crm:estimate_list' %}" class="{% if 'estimate' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+                    <span>8. Estimates (BOQ)</span>
+                </a>
+                <a href="{% url 'crm:quotation_list' %}" class="{% if 'quotation' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                    <span>9. Quotations</span>
+                </a>
+                <a href="{% url 'crm:schedule_list' %}" class="{% if 'schedule' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <span>10. Schedules of Works</span>
+                </a>
+                <a href="{% url 'crm:document_vault' %}" class="{% if 'document' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                    <span>11. Documents</span>
+                </a>
+
+                <div class="sei-nav-heading">Management & Controls</div>
+                <a href="{% url 'crm:report_analytics' %}" class="{% if 'report' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <span>12. Reports & Analytics</span>
+                </a>
+                <a href="{% url 'crm:notification_list' %}" class="{% if 'notification' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span>13. Notifications</span>
+                    {% if unread_notifs_count %}<span class="nav-badge">{{ unread_notifs_count }}</span>{% endif %}
+                </a>
+                {% if request.user.is_superuser %}
+                <a href="{% url 'crm:settings_view' %}" class="{% if 'settings' in request.resolver_match.url_name %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Admin Console</span>
+                </a>
+                {% endif %}
+                <a href="{% url 'crm:assistant_page' %}" class="{% if request.resolver_match.url_name == 'assistant_page' %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-0.99-1-1.73a2 2 0 0 1 2-2z"/></svg>
+                    <span>AI Assistant</span>
+                </a>
+            {% else %}
+                <div class="sei-nav-heading">Client Portal</div>
+                <a href="{% url 'crm:client_portal' %}" class="{% if request.resolver_match.url_name == 'client_portal' %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    <span>My Fit-Out Projects</span>
+                </a>
+                <a href="{% url 'crm:assistant_page' %}" class="{% if request.resolver_match.url_name == 'assistant_page' %}active{% endif %}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-0.99-1-1.73a2 2 0 0 1 2-2z"/></svg>
+                    <span>SEI Assistant</span>
+                </a>
+                <a href="mailto:tony@seiuk.com?subject=SEI Project Inquiry">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <span>Contact SEI Director</span>
+                </a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="in-house-trades">
+                <div class="trade-badge">
+                    <span class="trade-pulse"></span>
+                    <span>Wembley Joinery Active</span>
+                </div>
+                <div class="trade-badge" style="opacity: 0.8; font-size: 11px;">
+                    <span>Direct In-House Trades (No Subs)</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="sei-main">
+        <!-- Global Topbar: Omni-Search, Quick-Create, AI Launcher, User Profile -->
+        <header class="sei-topbar">
+            <!-- Global Omni-Search -->
+            <div class="topbar-search-wrap">
+                <span class="search-icon" style="display:flex;align-items:center;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </span>
+                <input type="text" id="global-omni-search" placeholder="Search enquiries, clients, contacts, opportunities, estimates (Press /)" autocomplete="off">
+                <div id="omni-search-results" class="omni-results-dropdown" style="display: none;"></div>
+            </div>
+
+            <div class="topbar-actions">
+                <!-- Quick-Create (+) Button -->
+                {% if request.user.is_staff %}
+                <div style="position: relative;">
+                    <button type="button" class="btn btn-sei btn-sm" onclick="toggleQuickCreateMenu()" title="Quick Create Record">
+                        <span>+</span> Quick Create ▾
+                    </button>
+                    <div id="quick-create-menu" class="quick-create-dropdown" style="display: none;">
+                        <a href="{% url 'crm:enquiry_create' %}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                            New Enquiry
+                        </a>
+                        <a href="{% url 'crm:opportunity_create' %}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg>
+                            New Opportunity
+                        </a>
+                        <a href="{% url 'crm:task_create' %}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                            New Follow-up / Task
+                        </a>
+                        <a href="{% url 'crm:meeting_create' %}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            Schedule Meeting
+                        </a>
+                        <a href="{% url 'crm:estimate_create' %}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            Create Estimate
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- AI Assistant Trigger -->
+                <button type="button" onclick="toggleAIAssistant()" class="btn-assistant" title="Open SEI AI Assistant">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/></svg>
+                    <span>AI Assistant</span>
+                </button>
+
+                <!-- In-App Notification Bell -->
+                <a href="{% url 'crm:notification_list' %}" class="btn btn-outline btn-sm" style="position: relative; padding: 7px 10px; display:inline-flex; align-items:center;" title="Notifications">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    {% if unread_notifs_count %}
+                    <span style="position: absolute; top: -4px; right: -4px; background: var(--gate-block); color: white; border-radius: 999px; font-size: 9px; font-weight: 800; padding: 1px 5px;">
+                        {{ unread_notifs_count }}
+                    </span>
+                    {% endif %}
+                </a>
+
+                <!-- User Profile & Logout -->
+                <div style="display: flex; align-items: center; gap: 10px; margin-left: 6px; border-left: 1px solid var(--border-subtle); padding-left: 14px;">
+                    <a href="{% url 'crm:profile' %}" style="text-align: right; font-size: 11.5px; font-family: var(--font-mono); text-decoration: none;" title="My Profile &amp; Security">
+                        <div style="font-weight: 700; color: var(--text-primary);">
+                            {{ request.user.first_name|default:request.user.username }}
+                        </div>
+                        <div style="color: {% if request.user.is_staff %}var(--sei-gold){% else %}#60A5FA{% endif %}; font-size: 10.5px;">
+                            {% if request.user.is_superuser %}Super Admin{% elif request.user.is_staff %}SEI Staff{% else %}Client{% endif %}
+                        </div>
+                    </a>
+                    <a href="{% url 'crm:logout' %}" class="btn btn-outline btn-sm" style="padding: 6px 10px; display:inline-flex; align-items:center;" title="Sign out">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        {% if messages %}
+        <div style="padding: 16px 36px 0 36px;">
+            {% for message in messages %}
+            <div style="padding: 12px 18px; border-radius: var(--radius-sm); font-size: 13px; margin-bottom: 10px; background: {% if message.tags == 'error' %}var(--gate-block-bg){% else %}var(--gate-pass-bg){% endif %}; border: 1px solid {% if message.tags == 'error' %}var(--gate-block){% else %}var(--gate-pass){% endif %}; color: var(--text-primary); display: flex; justify-content: space-between; align-items: center;">
+                <span>{{ message }}</span>
+                <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 16px;">×</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="sei-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle);">
+                <h1 style="font-size: 22px; font-weight: 800; letter-spacing: -0.3px; color: var(--text-primary); margin: 0;">
+                    {% block page_title %}SEI Operations Command{% endblock %}
+                </h1>
+                {% block page_actions %}{% endblock %}
+            </div>
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Floating Global AI Chatbot Widget -->
+    <div class="floating-ai-launcher" onclick="toggleAIAssistant()" title="Ask SEI AI Assistant">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/></svg>
+    </div>
+
+    <!-- Slide-Out SEI AI Assistant Drawer -->
+    <div id="sei-assistant-backdrop" class="assistant-backdrop" onclick="toggleAIAssistant()"></div>
+    <div id="sei-assistant-drawer" class="sei-assistant-drawer">
+        <div class="assistant-header">
+            <div class="assistant-header-title">
+                <span style="font-size: 20px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z"/></svg></span>
+                <div>
+                    <h3>SEI AI Assistant</h3>
+                    <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">
+                        Connected to CRM Database & Document Vault
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="assistant-badge">Live Context</span>
+                <button type="button" class="assistant-close-btn" onclick="toggleAIAssistant()" title="Close Assistant">×</button>
+            </div>
+        </div>
+
+        <div id="assistant-body" class="assistant-body">
+            <div class="assistant-msg bot">
+                <div class="assistant-avatar bot-av"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+                <div class="assistant-bubble">
+                    Hi, I’m your <strong>SEI assistant</strong>. I can help with your SEI work, look up CRM information, or chat through an idea with you. What’s on your mind?
+                </div>
+            </div>
+        </div>
+
+        <!-- Suggestion Chips -->
+        <div class="assistant-chips-container">
+            {% if request.user.is_staff %}
+            <button type="button" class="assistant-chip" onclick="askAssistantPrompt('Show me all new client enquiries')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg> New Enquiries</button>
+            <button type="button" class="assistant-chip" onclick="askAssistantPrompt('Which client follow-ups are overdue?')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Overdue Tasks</button>
+            <button type="button" class="assistant-chip" onclick="askAssistantPrompt('Show projects with low contractor margins')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg> Margin Risks</button>
+            <button type="button" class="assistant-chip" onclick="askAssistantPrompt('What meetings do we have scheduled?')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Meetings</button>
+            <button type="button" class="assistant-chip" onclick="askAssistantPrompt('Summarize PURESEOUL project status')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/></svg> PURESEOUL Status</button>
+            <button type="button" class="assistant-chip" onclick="askAssistantPrompt('Pipeline overview and revenue')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Pipeline Summary</button>
+            {% else %}
+            <button type="button" class="assistant-chip" onclick="askAssistantPrompt('Show me updates on my project')">My Project Updates</button>
+            <button type="button" class="assistant-chip" onclick="askAssistantPrompt('What meetings are coming up for my project?')">Upcoming Meetings</button>
+            <button type="button" class="assistant-chip" onclick="askAssistantPrompt('Can you explain the project stages to me?')">Project Stages</button>
+            {% endif %}
+        </div>
+
+        <div class="assistant-footer">
+            <div class="assistant-input-box">
+                <input type="text" id="assistant-input" placeholder="Chat with me or ask about your SEI projects..." onkeydown="if(event.key === 'Enter') sendAssistantMessage()">
+                <button type="button" class="btn btn-sei btn-sm" onclick="sendAssistantMessage()">
+                    Send ➔
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Confirmation Modal for AI Write Actions -->
+    <div id="ai-action-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Confirm Proposed Action</h3>
+                <button type="button" class="modal-close" onclick="closeActionModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+                    The SEI AI Assistant proposes the following change to your CRM database:
+                </p>
+                <div id="ai-action-diff" style="background: var(--bg-input); border: 1px solid var(--border-subtle); padding: 14px; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 12px; margin-bottom: 16px;"></div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="closeActionModal()">Cancel</button>
+                    <button type="button" id="ai-confirm-btn" class="btn btn-sei btn-sm">Confirm & Execute Change ➔</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="sei-toast-container" class="toast-container"></div>
+
+    <script src="{% static 'js/sei_crm.js' %}?v=20261128"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

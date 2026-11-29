@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}New Commercial Fit-Out Opportunity{% endblock %}
+{% block page_title %}Initiate New Project Lead{% endblock %}
+
+{% block content %}
+<div style="max-width: 860px; margin: 0 auto;">
+    <div class="sei-panel">
+        <div class="panel-header">
+            <div>
+                <div class="panel-title">
+                    <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg></span> Commercial Fit-Out Lead Entry
+                </div>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                    Configured for SEI Wembley Estimating & Space Planning team
+                </p>
+            </div>
+            <span class="page-badge">Direct Trades Workflow</span>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group" style="grid-column: span 2;">
+                    <label class="form-label">
+                        <span>Project Title</span>
+                        <span class="label-hint">Brand Name - Location - Scope Description</span>
+                    </label>
+                    <div class="input-container">
+                        <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M2 20h20"/><path d="M5 20V8l7-5 7 5v12"/></svg></span>
+                        <input type="text" name="title" placeholder="e.g. Blank Street - Oxford Circus Express Cafe" class="form-control with-icon" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span>Select Existing Client Brand</span>
+                        <span class="label-hint">From CRM Database</span>
+                    </label>
+                    <select name="client_id" class="form-control">
+                        <option value="">-- Or enter new brand on right --</option>
+                        {% for client in clients %}
+                        <option value="{{ client.id }}">{{ client.brand_name }} ({{ client.name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span>Or Add New Brand Name</span>
+                        <span class="label-hint">Triggers Automated AI Crawl</span>
+                    </label>
+                    <div class="input-container">
+                        <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+                        <input type="text" name="new_brand_name" placeholder="e.g. WatchHouse Coffee" class="form-control with-icon">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Fit-Out Sector</label>
+                    <select name="project_type" class="form-control">
+                        {% for code, label in project_types %}
+                        <option value="{{ code }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Lead Channel Source</label>
+                    <select name="lead_source" class="form-control">
+                        {% for code, label in lead_sources %}
+                        <option value="{{ code }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" style="grid-column: span 2;">
+                    <label class="form-label">Site Address & London Postcode</label>
+                    <div class="input-container">
+                        <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+                        <input type="text" name="site_address" placeholder="e.g. 148 Oxford Street, London W1D 1NB" class="form-control with-icon" required>
+                    </div>
+                </div>
+
+                <!-- Dynamic Calculator Inputs -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <span>Internal Usable Area (Sq Ft)</span>
+                        <span class="label-hint">500 to 8,500 sq ft</span>
+                    </label>
+                    <div class="input-container">
+                        <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg></span>
+                        <input type="number" id="calc-sqft" name="square_footage" value="1800" class="form-control with-icon" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span>Estimated Tender Value (£ GBP)</span>
+                        <span class="label-hint">Commercial budget</span>
+                    </label>
+                    <div class="input-container">
+                        <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                        <input type="number" id="calc-value" step="1000" name="estimated_value" value="195000" class="form-control with-icon" required>
+                    </div>
+                </div>
+
+                <!-- Live Dynamic Benchmark Banner -->
+                <div style="grid-column: span 2; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); display: block;">Calculated Fit-Out Rate:</span>
+                        <span id="calc-rate-display" style="font-size: 18px; font-weight: 800; font-family: var(--font-mono); color: var(--gate-pass);">£108.3 / sq ft</span>
+                    </div>
+                    <div style="font-size: 11.5px; color: var(--text-secondary); text-align: right; max-width: 400px;">
+                        London benchmark range: £80–£140 (Retail) | £130–£220 (Restaurant kitchen + MEP).
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Assigned Lead Director / PM</label>
+                    <input type="text" name="lead_owner" value="Tony Williams" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Client Contact Name (If known)</label>
+                    <input type="text" name="contact_name" placeholder="e.g. Operations Director" class="form-control">
+                </div>
+
+                <div class="form-group" style="grid-column: span 2;">
+                    <label class="form-label">
+                        <span>Initial Technical Brief & Plaud Audio Notes</span>
+                        <span class="label-hint">Joinery counter requirements, kitchen extraction, incoming power checks</span>
+                    </label>
+                    <textarea name="scope_of_works_brief" class="form-control" placeholder="Summarize client expectations, landlord restrictions, and target opening schedule..."></textarea>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px; border-top: 1px solid var(--border-subtle); padding-top: 18px;">
+                <a href="{% url 'crm:pipeline_board' %}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-sei">
+                    <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> Create Opportunity & Initialize Gates →
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

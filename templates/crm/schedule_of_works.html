@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Schedule of Works Generator{% endblock %}
+{% block page_title %}Schedule of Works (SOW) Generator{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px; margin-bottom: 24px;">
+    <!-- SOW Form -->
+    <div class="sei-panel">
+        <div class="panel-header">
+            <div class="panel-title">
+                <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> Instant Schedule Synthesizer
+            </div>
+        </div>
+
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
+            Eliminate 2–3 days of manual spreadsheet drafting. Generate a turnkey 5-phase commercial fit-out work breakdown structure instantly.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label">Project / Fit-Out Title</label>
+                <input type="text" name="project_title" value="PURESEOUL - Oxford Street Flagship" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Sector / Fit-Out Category</label>
+                <select name="project_type" class="form-control">
+                    {% for code, label in project_types %}
+                    <option value="{{ code }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Internal Area (Sq Ft)</label>
+                <input type="number" name="square_footage" value="2400" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Program Duration (Weeks)</label>
+                <select name="duration_weeks" class="form-control">
+                    <option value="6">6 Weeks (Fast-Track Cafe/Retail)</option>
+                    <option value="8" selected>8 Weeks (Standard Restaurant / High-Spec Retail)</option>
+                    <option value="12">12 Weeks (Complex Commercial Office / Listed Heritage)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-sei" style="width: 100%; justify-content: center; margin-top: 10px;">
+                <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> Synthesize Schedule of Works
+            </button>
+        </form>
+    </div>
+
+    <!-- SOW Generated Output -->
+    <div>
+        {% if sow %}
+        <div class="sei-panel">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">
+                        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></span> {{ sow.project_title }}
+                    </div>
+                    <span style="font-size: 11.5px; color: var(--text-muted); font-family: var(--font-mono);">
+                        Duration: {{ sow.total_duration }} • {{ sow.square_footage }} sq ft • Direct Trades
+                    </span>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="window.print()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Print / Export SOW
+                </button>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                {% for phase in sow.phases %}
+                <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+                        <div>
+                            <span style="font-size: 10.5px; font-family: var(--font-mono); color: var(--sei-gold); font-weight: 700;">
+                                PHASE {{ phase.phase_number }}
+                            </span>
+                            <h4 style="font-size: 14px; font-weight: 700; color: var(--text-primary);">
+                                {{ phase.title }}
+                            </h4>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="font-size: 11.5px; font-family: var(--font-mono); color: var(--blueprint-blue); display: block;">
+                                {{ phase.timeline }}
+                            </span>
+                            <span style="font-size: 11px; color: var(--text-muted);">{{ phase.team_responsible }}</span>
+                        </div>
+                    </div>
+
+                    <ul style="padding-left: 20px; color: var(--text-secondary); font-size: 12.5px; line-height: 1.6;">
+                        {% for task in phase.tasks %}
+                        <li>{{ task }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="sei-panel" style="text-align: center; padding: 60px 20px; color: var(--text-muted);">
+            <div style="font-size: 40px; margin-bottom: 12px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg></div>
+            <h3 style="font-size: 16px; color: var(--text-primary); margin-bottom: 6px;">Schedule Generator Ready</h3>
+            <p style="font-size: 13px; max-width: 360px; margin: 0 auto;">
+                Set the project title, sq footage, and timeline on the left, then click "Synthesize Schedule of Works" to construct a turnkey work breakdown structure.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

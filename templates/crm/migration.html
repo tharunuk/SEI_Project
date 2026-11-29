@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Salesforce Migration & Kaggle Dataset{% endblock %}
+{% block page_title %}Data Migration & Kaggle Dataset Management{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Migrated Accounts <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/></svg></span></div>
+        <div class="kpi-value">{{ client_count }}</div>
+        <div class="kpi-subtext">Commercial client brands</div>
+    </div>
+
+    <div class="kpi-card kpi-blue">
+        <div class="kpi-label">Active Opportunities <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg></span></div>
+        <div class="kpi-value">{{ opp_count }}</div>
+        <div class="kpi-subtext">Fit-out project pipelines</div>
+    </div>
+
+    <div class="kpi-card kpi-green">
+        <div class="kpi-label">Brand Stakeholders <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
+        <div class="kpi-value">{{ contact_count }}</div>
+        <div class="kpi-subtext">Mapped contacts & surveyors</div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 28px;">
+    <!-- Kaggle Commercial Dataset Seeder -->
+    <div class="sei-panel">
+        <div class="panel-header">
+            <div>
+                <div class="panel-title">
+                    <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span> Kaggle Commercial Construction Dataset
+                </div>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                    Benchmark London commercial fit-outs
+                </p>
+            </div>
+            <span class="gate-badge pass">Verified Benchmark</span>
+        </div>
+
+        <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px;">
+            Pre-loaded with verified London commercial fit-out projects (PURESEOUL, KOKORO, Jose Pizarro, Blank Street, Gail's, WatchHouse, etc.) spanning 500 to 8,500 sq ft, equipped with incoming 3-phase power checks, statutory clearances, and tender cost breakdowns.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="seed_kaggle_data">
+            <button type="submit" class="btn btn-sei" style="width: 100%; justify-content: center;">
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></span> Seed / Refresh Kaggle Commercial Dataset
+            </button>
+        </form>
+    </div>
+
+    <!-- Upload Salesforce Export CSV -->
+    <div class="sei-panel">
+        <div class="panel-header">
+            <div>
+                <div class="panel-title">
+                    <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span> Import Salesforce Export CSV
+                </div>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                    Streamlined schema transformation
+                </p>
+            </div>
+            <span class="page-badge">Salesforce Migration Tool</span>
+        </div>
+
+        <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px;">
+            Import historical raw accounts and opportunities exported from Salesforce into SEI’s simplified schema.
+        </p>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="upload_salesforce_csv">
+            
+            <div class="form-group">
+                <div class="file-dropzone" id="salesforce-dropzone">
+                    <input type="file" name="salesforce_csv" accept=".csv" style="display: none;" required>
+                    <div class="dropzone-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+                    <div style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">
+                        Drop your Salesforce CSV export file here
+                    </div>
+                    <div class="dropzone-filename" style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">
+                        Standard accounts, contacts, and opportunities CSV
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-outline" style="width: 100%; justify-content: center; margin-top: 10px;">
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span> Parse & Migrate Salesforce Data
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Salesforce to SEI Architecture Mapping Matrix -->
+<div class="sei-panel">
+    <div class="panel-header">
+        <div>
+            <div class="panel-title">
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg></span> Salesforce to SEI Architecture Field Mapping
+            </div>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                Translates clunky enterprise objects into streamlined fit-out schema
+            </p>
+        </div>
+        <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">
+            Configurable via Django Admin
+        </span>
+    </div>
+
+    <table class="sei-table">
+        <thead>
+            <tr>
+                <th>Legacy Salesforce Field</th>
+                <th>SEI CRM Target Entity</th>
+                <th>Transformation & Automation Logic</th>
+                <th>Quality Gate Mapping</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="font-family: var(--font-mono); color: var(--text-primary);">Account.Name</td>
+                <td style="font-family: var(--font-mono); color: var(--sei-gold);">Client.brand_name</td>
+                <td>Cleans corporate suffix (Ltd, PLC); triggers Azure OpenAI background crawl.</td>
+                <td><span class="gate-badge pass">Mapped</span></td>
+            </tr>
+            <tr>
+                <td style="font-family: var(--font-mono); color: var(--text-primary);">Opportunity.Amount</td>
+                <td style="font-family: var(--font-mono); color: var(--sei-gold);">Opportunity.estimated_value</td>
+                <td>Standardized to GBP (£) and linked with target margin calculation.</td>
+                <td><span class="gate-badge pass">Mapped</span></td>
+            </tr>
+            <tr>
+                <td style="font-family: var(--font-mono); color: var(--text-primary);">Opportunity.StageName</td>
+                <td style="font-family: var(--font-mono); color: var(--sei-gold);">Opportunity.stage</td>
+                <td>Converted to 10-step bespoke fit-out stages from Enquiry to Gate 3 Sign-Off.</td>
+                <td><span class="gate-badge alert">Gate Enforced</span></td>
+            </tr>
+            <tr>
+                <td style="font-family: var(--font-mono); color: var(--text-primary);">Custom.Power_Req__c</td>
+                <td style="font-family: var(--font-mono); color: var(--sei-gold);">Gate1Handover.incoming_power_status</td>
+                <td>Mandatory check: blocks advancement without 3-Phase verification.</td>
+                <td><span class="gate-badge block">Gate 1 Lock</span></td>
+            </tr>
+            <tr>
+                <td style="font-family: var(--font-mono); color: var(--text-primary);">Custom.LtA_Date__c</td>
+                <td style="font-family: var(--font-mono); color: var(--sei-gold);">Gate2Clearance.license_to_alter_status</td>
+                <td>Triggers automated countdown alerts in Outlook via sales nudge engine.</td>
+                <td><span class="gate-badge alert">Gate 2 Alert</span></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}

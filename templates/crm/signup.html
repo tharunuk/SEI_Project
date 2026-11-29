@@ -1,0 +1,354 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Onboarding | South Eastern Interiors (SEI UK)</title>
+    <link rel="stylesheet" href="{% static 'css/sei_atelier.css' %}">
+    <style>
+        .strength-meter-wrap {
+            height: 4px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 2px;
+            margin-top: 6px;
+            overflow: hidden;
+            display: flex;
+        }
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+        .strength-text {
+            font-size: 11px;
+            font-family: var(--font-mono);
+            margin-top: 4px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+        .form-section-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 22px 0 16px 0;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-section-divider::before,
+        .form-section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-subtle);
+        }
+        .staff-notice-banner {
+            background: rgba(37, 99, 235, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+        .staff-notice-banner a {
+            color: #60A5FA;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            margin-left: 10px;
+        }
+        .staff-notice-banner a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-split-wrapper">
+    <!-- Left Showcase Panel -->
+    <div class="auth-showcase-panel">
+        <div class="auth-showcase-inner">
+            <div class="auth-showcase-badge">
+                <span class="trade-pulse"></span>
+                <span>COMMERCIAL CLIENT ONBOARDING • WEMBLEY ATELIER</span>
+            </div>
+
+            <h1 class="auth-showcase-title">
+                Bring Your Brand<br>
+                <span>Vision to Life</span>
+            </h1>
+
+            <p class="auth-showcase-desc">
+                Register your client project portal to access live construction milestones, drawing approvals, schedule of works timelines, and direct communications with SEI Directors.
+            </p>
+
+            <div class="auth-stat-grid">
+                <div class="auth-stat-box">
+                    <div class="auth-stat-number">Live Milestones</div>
+                    <div class="auth-stat-label">Project Portal</div>
+                    <div class="auth-stat-sub">Real-time fit-out delivery tracking</div>
+                </div>
+
+                <div class="auth-stat-box">
+                    <div class="auth-stat-number">In-House Trades</div>
+                    <div class="auth-stat-label">Direct Delivery</div>
+                    <div class="auth-stat-sub">Zero subcontractor markups or delays</div>
+                </div>
+
+                <div class="auth-stat-box">
+                    <div class="auth-stat-number">Wembley Unit</div>
+                    <div class="auth-stat-label">Joinery Workshop</div>
+                    <div class="auth-stat-sub">240 hrs/wk bespoke craftsmanship</div>
+                </div>
+
+                <div class="auth-stat-box">
+                    <div class="auth-stat-number">AI Research</div>
+                    <div class="auth-stat-label">Instant Intelligence</div>
+                    <div class="auth-stat-sub">Automated brand & MEP fit profiling</div>
+                </div>
+            </div>
+
+            <div>
+                <div style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
+                    Trusted By Expanding UK Commercial Brands
+                </div>
+                <div class="auth-client-chips">
+                    <span class="auth-client-pill">PURESEOUL</span>
+                    <span class="auth-client-pill">KOKORO</span>
+                    <span class="auth-client-pill">José Pizarro</span>
+                    <span class="auth-client-pill">Blank Street</span>
+                    <span class="auth-client-pill">Gail's Bakery</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 18px; max-width: 580px; width: 100%; margin: 30px auto 0 auto;">
+            <span>South Eastern Interiors UK Ltd • Est. 2007</span>
+            <span>Client Confidentiality Guaranteed</span>
+        </div>
+    </div>
+
+    <!-- Right Form Panel -->
+    <div class="auth-form-panel">
+        <div class="auth-form-card" style="max-width: 540px; max-height: 94vh; overflow-y: auto;">
+            <div style="text-align: center; margin-bottom: 18px;">
+                <div style="display: inline-flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                    <div class="brand-badge">SEI</div>
+                    <div style="text-align: left;">
+                        <h2 style="font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">South Eastern Interiors</h2>
+                        <p style="font-size: 10.5px; color: var(--text-muted); font-family: var(--font-mono);">Client Project Portal</p>
+                    </div>
+                </div>
+                <h1 style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin-top: 2px;">Create Client Portal Account</h1>
+                <p style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">
+                    Onboarding for retail, restaurant, cafe, leisure, and commercial office brands.
+                </p>
+            </div>
+
+            <!-- Staff Info Notice -->
+            <div class="staff-notice-banner">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                    <span><strong>SEI Staff:</strong> Accounts are provisioned by the company.</span>
+                </div>
+                <a href="{% url 'crm:login' %}">Sign In Here →</a>
+            </div>
+
+            <!-- Feedback Messages -->
+            {% if messages %}
+            <div style="margin-bottom: 16px;">
+                {% for message in messages %}
+                <div style="padding: 11px 15px; border-radius: var(--radius-sm); font-size: 13px; margin-bottom: 8px; background: {% if message.tags == 'error' %}var(--gate-block-bg){% else %}var(--gate-pass-bg){% endif %}; border: 1px solid {% if message.tags == 'error' %}var(--gate-block){% else %}var(--gate-pass){% endif %}; color: var(--text-primary); display: flex; justify-content: space-between; align-items: center;">
+                    <span>{{ message }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 16px;">×</button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Registration Form -->
+            <form method="POST" action="{% url 'crm:signup' %}" id="signup-form">
+                {% csrf_token %}
+                <input type="hidden" name="account_type" id="account_type_input" value="client">
+
+                <!-- Section 1: Contact Credentials -->
+                <div class="form-section-divider">1. Primary Contact & Credentials</div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input type="text" name="first_name" placeholder="John" class="form-control" required autofocus>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="last_name" placeholder="Smith" class="form-control" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label class="form-label">Corporate Email</label>
+                        <div class="input-container">
+                            <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+                            <input type="email" name="email" placeholder="name@brand.co.uk" class="form-control with-icon" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Contact Phone</label>
+                        <div class="input-container">
+                            <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+                            <input type="tel" name="phone" placeholder="020 7946 0123" class="form-control with-icon">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Desired Username</label>
+                    <div class="input-container">
+                        <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                        <input type="text" name="username" placeholder="Choose your login username" class="form-control with-icon" autocomplete="username" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="input-container password-toggle-wrap">
+                            <input type="password" name="password" id="signup-password" placeholder="••••••••" class="form-control" autocomplete="new-password" required oninput="checkPasswordStrength(this.value)">
+                            <button type="button" class="password-toggle-btn" title="Toggle visibility"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <div class="input-container password-toggle-wrap">
+                            <input type="password" name="password_confirm" id="signup-password-confirm" placeholder="••••••••" class="form-control" autocomplete="new-password" required>
+                            <button type="button" class="password-toggle-btn" title="Toggle visibility"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Password Strength Meter -->
+                <div style="margin-top: -6px; margin-bottom: 12px;">
+                    <div class="strength-meter-wrap">
+                        <div id="strength-bar" class="strength-bar"></div>
+                    </div>
+                    <div class="strength-text">
+                        <span id="strength-label">Password security: Pending input</span>
+                        <span id="strength-rule">Min 8 characters</span>
+                    </div>
+                </div>
+
+                <!-- Section 2: Brand & Project Details -->
+                <div class="form-section-divider">2. Brand & Fit-Out Space</div>
+
+                <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label class="form-label">Brand / Trading Name</label>
+                        <div class="input-container">
+                            <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
+                            <input type="text" name="brand_name" id="brand_name_input" placeholder="e.g. PURESEOUL, KOKORO" class="form-control with-icon" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Business Sector</label>
+                        <select name="client_type" class="form-control" style="background-color: var(--bg-input);">
+                            <option value="RETAIL" selected>Retail / Boutique Store</option>
+                            <option value="RESTAURANT">Restaurant / Hospitality</option>
+                            <option value="CAFE">Coffee Shop / Bakery</option>
+                            <option value="COMMERCIAL_OFFICE">Commercial Office</option>
+                            <option value="LEISURE">Leisure & Wellness</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Optional Upcoming Project Details -->
+                <div style="background: rgba(16, 20, 29, 0.7); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 16px;">
+                    <div style="font-size: 11.5px; font-weight: 700; color: var(--sei-gold); font-family: var(--font-mono); margin-bottom: 8px;">
+                        Optional: Upcoming Site Details (Auto-Generates Fit-Out Inquiry)
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px;">
+                        <input type="text" name="site_address" placeholder="Target Site Address (e.g. Oxford St, London)" class="form-control" style="font-size: 12.5px;">
+                        <input type="number" name="square_footage" placeholder="Approx Sq Ft (e.g. 1850)" class="form-control" style="font-size: 12.5px;">
+                    </div>
+                </div>
+
+                <!-- Section 3: NDA & Commercial Terms -->
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 12px; color: var(--text-secondary); line-height: 1.4;">
+                        <input type="checkbox" name="terms_consent" required checked style="margin-top: 2px; accent-color: var(--sei-gold);">
+                        <span>
+                            I agree to the SEI UK Commercial Terms and Confidentiality Protection for uploaded drawings, estimates, and project dossiers.
+                        </span>
+                    </label>
+                </div>
+
+                <button type="submit" id="signup-submit-btn" class="btn btn-sei" style="width: 100%; justify-content: center; padding: 13px; font-size: 14px;">
+                    <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/></svg></span> Register Client Account & Initialize Portal
+                </button>
+            </form>
+
+            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-subtle); text-align: center; font-size: 13px; color: var(--text-secondary);">
+                <span>Already have an account? </span>
+                <a href="{% url 'crm:login' %}" style="color: var(--sei-gold); text-decoration: none; font-weight: 700;">
+                    Sign In to Your Portal →
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/sei_crm.js' %}"></script>
+<script>
+function checkPasswordStrength(password) {
+    const bar = document.getElementById('strength-bar');
+    const label = document.getElementById('strength-label');
+    if (!bar || !label) return;
+
+    if (!password) {
+        bar.style.width = '0%';
+        bar.style.backgroundColor = 'transparent';
+        label.innerText = 'Password security: Pending input';
+        label.style.color = 'var(--text-muted)';
+        return;
+    }
+
+    let score = 0;
+    if (password.length >= 8) score += 25;
+    if (password.length >= 12) score += 15;
+    if (/[A-Z]/.test(password)) score += 20;
+    if (/[0-9]/.test(password)) score += 20;
+    if (/[^A-Za-z0-9]/.test(password)) score += 20;
+
+    bar.style.width = score + '%';
+
+    if (score < 40) {
+        bar.style.backgroundColor = 'var(--gate-block)';
+        label.innerText = 'Strength: Weak (Add mixed characters)';
+        label.style.color = 'var(--gate-block)';
+    } else if (score < 75) {
+        bar.style.backgroundColor = 'var(--gate-alert)';
+        label.innerText = 'Strength: Moderate';
+        label.style.color = 'var(--gate-alert)';
+    } else {
+        bar.style.backgroundColor = 'var(--gate-pass)';
+        label.innerText = 'Strength: Excellent (Secure)';
+        label.style.color = 'var(--gate-pass)';
+    }
+}
+</script>
+</body>
+</html>

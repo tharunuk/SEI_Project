@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports & Analytics{% endblock %}
+
+{% block page_title %}Commercial Intelligence & Reporting{% endblock %}
+
+{% block content %}
+
+{# ── KPI Cards ─────────────────────────────────────────────────────────────── #}
+<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px;">
+
+  {# Win Rate #}
+  <div class="kpi-card">
+    <div style="font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Win Rate</div>
+    <div style="font-size:36px; font-weight:700; color:var(--sei-gold); line-height:1;">
+      {{ win_rate|floatformat:1 }}<span style="font-size:20px; color:var(--text-secondary);">%</span>
+    </div>
+    <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Opportunities won vs. total closed</div>
+  </div>
+
+  {# Total Won #}
+  <div class="kpi-card">
+    <div style="font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Total Won</div>
+    <div style="font-size:36px; font-weight:700; color:var(--gate-pass); line-height:1;">
+      £{{ total_won|floatformat:0 }}
+    </div>
+    <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Closed-won deal value</div>
+  </div>
+
+  {# Total Lost #}
+  <div class="kpi-card">
+    <div style="font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Total Lost</div>
+    <div style="font-size:36px; font-weight:700; color:var(--gate-block); line-height:1;">
+      £{{ total_lost|floatformat:0 }}
+    </div>
+    <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">Closed-lost deal value</div>
+  </div>
+
+</div>
+
+{# ── Export Buttons ────────────────────────────────────────────────────────── #}
+<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:28px;">
+  <a href="{% url 'crm:export_report_csv' 'enquiries' %}" class="btn btn-outline btn-sm">⬇ Export Enquiries CSV</a>
+  <a href="{% url 'crm:export_report_csv' 'opportunities' %}" class="btn btn-outline btn-sm">⬇ Export Opportunities CSV</a>
+  <a href="{% url 'crm:export_csv' %}" class="btn btn-outline btn-sm">⬇ Export Pipeline CSV</a>
+</div>
+
+{# ── Enquiry Funnel by Status ──────────────────────────────────────────────── #}
+<div class="sei-panel" style="margin-bottom:24px;">
+  <div class="panel-header">
+    <span class="panel-title">Enquiry Funnel — by Status</span>
+  </div>
+  {% if enquiries_by_status %}
+  <div style="overflow-x:auto;">
+    <table class="sei-table">
+      <thead>
+        <tr>
+          <th>Status</th>
+          <th style="text-align:right;">Count</th>
+          <th style="width:40%;">Distribution</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in enquiries_by_status %}
+        <tr>
+          <td style="font-weight:600; color:var(--text-primary);">{{ row.status }}</td>
+          <td style="text-align:right; font-family:var(--font-mono); color:var(--sei-gold);">{{ row.count }}</td>
+          <td>
+            <div style="background:var(--bg-surface); border-radius:var(--radius-sm); overflow:hidden; height:6px;">
+              <div style="height:6px; background:var(--sei-gold); border-radius:var(--radius-sm); width:{% widthratio row.count 100 100 %}%; opacity:0.75;"></div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="padding:40px; text-align:center; color:var(--text-muted);">No enquiry data available.</div>
+  {% endif %}
+</div>
+
+{# ── Lead Channel Distribution ─────────────────────────────────────────────── #}
+<div class="sei-panel" style="margin-bottom:24px;">
+  <div class="panel-header">
+    <span class="panel-title">Lead Channel Distribution</span>
+  </div>
+  {% if enquiries_by_source %}
+  <div style="overflow-x:auto;">
+    <table class="sei-table">
+      <thead>
+        <tr>
+          <th>Enquiry Source</th>
+          <th style="text-align:right;">Count</th>
+          <th style="width:40%;">Distribution</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in enquiries_by_source %}
+        <tr>
+          <td style="font-weight:600; color:var(--text-primary);">{{ row.enquiry_source }}</td>
+          <td style="text-align:right; font-family:var(--font-mono); color:var(--blueprint-blue);">{{ row.count }}</td>
+          <td>
+            <div style="background:var(--bg-surface); border-radius:var(--radius-sm); overflow:hidden; height:6px;">
+              <div style="height:6px; background:var(--blueprint-blue); border-radius:var(--radius-sm); width:{% widthratio row.count 100 100 %}%; opacity:0.75;"></div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="padding:40px; text-align:center; color:var(--text-muted);">No source data available.</div>
+  {% endif %}
+</div>
+
+{# ── Commercial Pipeline by Stage ─────────────────────────────────────────── #}
+<div class="sei-panel">
+  <div class="panel-header">
+    <span class="panel-title">Commercial Pipeline — by Stage</span>
+  </div>
+  {% if opps_by_stage %}
+  <div style="overflow-x:auto;">
+    <table class="sei-table">
+      <thead>
+        <tr>
+          <th>Stage</th>
+          <th style="text-align:right;">Deal Count</th>
+          <th style="text-align:right;">Total Value</th>
+          <th style="width:35%;">Distribution</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in opps_by_stage %}
+        <tr>
+          <td style="font-weight:600; color:var(--text-primary);">{{ row.stage }}</td>
+          <td style="text-align:right; font-family:var(--font-mono); color:var(--text-secondary);">{{ row.count }}</td>
+          <td style="text-align:right; font-family:var(--font-mono); color:var(--sei-gold);">
+            {% if row.total %}£{{ row.total|floatformat:0 }}{% else %}&mdash;{% endif %}
+          </td>
+          <td>
+            <div style="background:var(--bg-surface); border-radius:var(--radius-sm); overflow:hidden; height:6px;">
+              <div style="height:6px; background:var(--sei-gold); border-radius:var(--radius-sm); width:{% widthratio row.count 100 100 %}%; opacity:0.6;"></div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="padding:40px; text-align:center; color:var(--text-muted);">No pipeline stage data available.</div>
+  {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Estimate{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+  <h1 class="page-title">New Fit-Out Estimate (BOQ)</h1>
+  <p style="color:var(--text-secondary);margin-top:.35rem;">
+    Compile an elemental cost breakdown for a linked opportunity
+  </p>
+</div>
+
+<div style="max-width:900px;margin:0 auto;">
+  <form method="post" action="{% url 'crm:estimate_create' %}" novalidate>
+    {% csrf_token %}
+
+    <!-- ─── Section 1: Opportunity & Title ──────────────────────────────── -->
+    <div class="sei-panel mb-4">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span style="color:var(--sei-gold);font-family:var(--font-mono);margin-right:.5rem;">01</span>
+          Opportunity &amp; Title
+        </h2>
+      </div>
+      <div class="p-4">
+        <div class="row g-4">
+
+          <div class="col-12">
+            <div class="form-group">
+              <label class="form-label" for="id_opportunity">Linked Opportunity</label>
+              <select name="opportunity" id="id_opportunity" class="form-control" required>
+                <option value="">— Select opportunity —</option>
+                {% for opp in opportunities %}
+                <option value="{{ opp.id }}">{{ opp.opp_number }} — {{ opp.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="form-group">
+              <label class="form-label" for="id_title">Estimate Title</label>
+              <input type="text" name="title" id="id_title" class="form-control"
+                     placeholder="e.g. Full Fit-Out — Wembley Retail Unit Phase 1"
+                     required>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label" for="id_prepared_by">Prepared By</label>
+              <input type="text" name="prepared_by" id="id_prepared_by" class="form-control"
+                     placeholder="Estimator name or team">
+            </div>
+          </div>
+
+        </div><!-- /row -->
+      </div>
+    </div>
+
+    <!-- ─── Section 2: Elemental Cost Breakdown ─────────────────────────── -->
+    <div class="sei-panel mb-4">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span style="color:var(--sei-gold);font-family:var(--font-mono);margin-right:.5rem;">02</span>
+          5-Element Elemental Cost Breakdown
+        </h2>
+        <span style="color:var(--text-muted);font-size:.8rem;">Enter costs in GBP (£)</span>
+      </div>
+      <div class="p-4">
+        <div class="row g-4">
+
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label" for="id_demolition_stripout">
+                <span style="color:var(--sei-gold);font-family:var(--font-mono);margin-right:.4rem;">E1</span>
+                Demolition &amp; Strip-Out £
+              </label>
+              <input type="number" name="demolition_stripout" id="id_demolition_stripout"
+                     class="form-control" placeholder="0.00" step="0.01" min="0">
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label" for="id_joinery_bespoke_cost">
+                <span style="color:var(--sei-gold);font-family:var(--font-mono);margin-right:.4rem;">E2</span>
+                Bespoke Joinery — Wembley Unit £
+              </label>
+              <input type="number" name="joinery_bespoke_cost" id="id_joinery_bespoke_cost"
+                     class="form-control" placeholder="0.00" step="0.01" min="0">
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label" for="id_mep_engineering_cost">
+                <span style="color:var(--sei-gold);font-family:var(--font-mono);margin-right:.4rem;">E3</span>
+                MEP Engineering (M&amp;E + Plumbing) £
+              </label>
+              <input type="number" name="mep_engineering_cost" id="id_mep_engineering_cost"
+                     class="form-control" placeholder="0.00" step="0.01" min="0">
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label" for="id_finishes_drylining_cost">
+                <span style="color:var(--sei-gold);font-family:var(--font-mono);margin-right:.4rem;">E4</span>
+                Finishes, Drylining &amp; Flooring £
+              </label>
+              <input type="number" name="finishes_drylining_cost" id="id_finishes_drylining_cost"
+                     class="form-control" placeholder="0.00" step="0.01" min="0">
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label" for="id_preliminaries_management_cost">
+                <span style="color:var(--sei-gold);font-family:var(--font-mono);margin-right:.4rem;">E5</span>
+                Preliminaries &amp; Site Management £
+              </label>
+              <input type="number" name="preliminaries_management_cost" id="id_preliminaries_management_cost"
+                     class="form-control" placeholder="0.00" step="0.01" min="0">
+            </div>
+          </div>
+
+        </div><!-- /row -->
+
+        <!-- Live total hint -->
+        <div class="mt-3 p-3" style="background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-subtle);">
+          <p style="color:var(--text-muted);font-size:.82rem;margin-bottom:.25rem;">Elemental Sub-Total (before contingency &amp; margin)</p>
+          <p id="live-subtotal" style="font-family:var(--font-mono);color:var(--sei-gold);font-size:1.2rem;font-weight:600;margin:0;">£ —</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Section 3: Commercial Controls ──────────────────────────────── -->
+    <div class="sei-panel mb-4">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span style="color:var(--sei-gold);font-family:var(--font-mono);margin-right:.5rem;">03</span>
+          Commercial Controls
+        </h2>
+      </div>
+      <div class="p-4">
+        <div class="row g-4">
+
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label" for="id_contingency_percent">Contingency %</label>
+              <input type="number" name="contingency_percent" id="id_contingency_percent"
+                     class="form-control" value="7.5" step="0.1" min="0" max="100">
+              <small style="color:var(--text-muted);">Default: 7.5% — covers unforeseen risk</small>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="form-label" for="id_target_margin_percent">Target Gross Margin %</label>
+              <input type="number" name="target_margin_percent" id="id_target_margin_percent"
+                     class="form-control" value="18.5" step="0.1" min="0" max="100">
+              <small style="color:var(--text-muted);">Default: 18.5% — SEI standard threshold</small>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Form Actions ─────────────────────────────────────────────────── -->
+    <div class="d-flex align-items-center gap-3">
+      <button type="submit" class="btn btn-sei">
+        <i class="bi bi-calculator me-1"></i> Compile Estimate
+      </button>
+      <a href="{% url 'crm:estimate_list' %}" class="btn btn-outline">Cancel</a>
+    </div>
+
+  </form>
+</div>
+
+<script>
+(function () {
+  const costFields = [
+    'id_demolition_stripout',
+    'id_joinery_bespoke_cost',
+    'id_mep_engineering_cost',
+    'id_finishes_drylining_cost',
+    'id_preliminaries_management_cost'
+  ];
+  const display = document.getElementById('live-subtotal');
+
+  function recalc() {
+    let total = 0;
+    costFields.forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el && el.value) total += parseFloat(el.value) || 0;
+    });
+    display.textContent = total > 0
+      ? '£' + total.toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2})
+      : '£ —';
+  }
+
+  costFields.forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', recalc);
+  });
+})();
+</script>
+{% endblock %}

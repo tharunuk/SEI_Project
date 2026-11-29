@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Commercial Fit-Out Enquiry{% endblock %}
+{% block page_title %}New Inbound Lead Intake{% endblock %}
+
+{% block content %}
+<div style="max-width: 860px; margin: 0 auto;">
+    <div class="sei-panel">
+        <div class="panel-header">
+            <div>
+                <div class="panel-title">
+                    <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span> New Commercial Enquiry Intake
+                </div>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                    Capture initial prospect brief, site scope, floor area, and commercial expectations.
+                </p>
+            </div>
+            <a href="{% url 'crm:enquiry_list' %}" class="btn btn-outline btn-sm">Cancel</a>
+        </div>
+
+        <form method="post" action="{% url 'crm:enquiry_create' %}" style="display: flex; flex-direction: column; gap: 20px; padding-top: 10px;">
+            {% csrf_token %}
+
+            <!-- Company & Contact Info -->
+            <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px;">
+                <h3 style="font-size: 13px; font-family: var(--font-mono); text-transform: uppercase; color: var(--sei-gold); margin-bottom: 14px;">
+                    1. Brand & Contact Information
+                </h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label">Company / Brand Name *</label>
+                        <input type="text" name="company_name" class="form-control" required placeholder="e.g. KOKORO UK, Blank Street Coffee">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contact Person *</label>
+                        <input type="text" name="contact_person" class="form-control" required placeholder="e.g. Marcus Vance (Head of Property)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Address *</label>
+                        <input type="email" name="email" class="form-control" required placeholder="e.g. property@brand.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="text" name="phone" class="form-control" placeholder="e.g. +44 20 7946 0912">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Details -->
+            <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px;">
+                <h3 style="font-size: 13px; font-family: var(--font-mono); text-transform: uppercase; color: var(--sei-gold); margin-bottom: 14px;">
+                    2. Fit-Out Scope & Location
+                </h3>
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label">Project Name *</label>
+                        <input type="text" name="project_name" class="form-control" required placeholder="e.g. Regent Street Flagship Store Fit-Out">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sector Type *</label>
+                        <select name="project_type" class="form-control">
+                            {% for code, label in client_types %}
+                            <option value="{{ code }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; margin-top: 14px;">
+                    <div class="form-group">
+                        <label class="form-label">Site Address / Location *</label>
+                        <input type="text" name="project_location" class="form-control" required placeholder="e.g. 182 Regent Street, London W1B 5TH">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Approx Area (sq ft)</label>
+                        <input type="number" name="approx_floor_area" class="form-control" value="1500" min="100">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Est. Budget (£)</label>
+                        <input type="number" name="estimated_value" class="form-control" value="150000" step="1000">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Commercial Prioritization -->
+            <div>
+                <h3 style="font-size: 13px; font-family: var(--font-mono); text-transform: uppercase; color: var(--sei-gold); margin-bottom: 14px;">
+                    3. Commercial Channel & Priority
+                </h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label">Enquiry Source</label>
+                        <input type="text" name="enquiry_source" class="form-control" value="Direct Inbound Website" placeholder="Source / Referral">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select name="priority" class="form-control">
+                            {% for code, label in priorities %}
+                            <option value="{{ code }}" {% if code == 'MEDIUM' %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Assigned SEI Lead</label>
+                        <input type="text" name="assigned_to" class="form-control" value="Tony Williams">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 14px;">
+                    <label class="form-label">Initial Project Scope / Client Brief</label>
+                    <textarea name="description" class="form-control" rows="4" placeholder="Summary of client's requirements, turnkey timeline targets, MEP requirements, landlord constraints..."></textarea>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
+                <a href="{% url 'crm:enquiry_list' %}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-sei">
+                    <span>✓</span> Save & Register Lead
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Commercial Fit-Out Pipeline{% endblock %}
+{% block page_title %}Visual Operational Pipeline{% endblock %}
+
+{% block content %}
+<!-- Filtering & Control Bar -->
+<div class="sei-panel" style="padding: 16px 24px; margin-bottom: 24px;">
+    <form method="GET" style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
+        <div style="display: flex; gap: 12px; align-items: center; flex: 1; min-width: 300px;">
+            <div class="input-container" style="max-width: 340px; width: 100%;">
+                <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                <input type="text" name="q" value="{{ search_query }}" placeholder="Search brand, address or keyword..." class="form-control with-icon">
+            </div>
+            
+            <select name="project_type" class="form-control" style="max-width: 220px;" onchange="this.form.submit()">
+                <option value="">All Fit-Out Types</option>
+                {% for code, label in project_types %}
+                <option value="{{ code }}" {% if selected_type == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="lead_owner" class="form-control" style="max-width: 190px;" onchange="this.form.submit()">
+                <option value="">All Lead Owners</option>
+                {% for owner in owners %}
+                <option value="{{ owner }}" {% if selected_owner == owner %}selected{% endif %}>{{ owner }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+            {% if selected_type or selected_owner or search_query %}
+            <a href="{% url 'crm:pipeline_board' %}" class="btn btn-outline btn-sm" style="color: var(--text-muted);">Reset</a>
+            {% endif %}
+        </div>
+
+        <div style="display: flex; gap: 10px; font-size: 11px; font-family: var(--font-mono); align-items: center;">
+            <span class="gate-badge pass">Gate Passed</span>
+            <span class="gate-badge alert">Check Pending</span>
+            <span class="gate-badge block">Hard Gate Lock</span>
+        </div>
+    </form>
+</div>
+
+<!-- Kanban Columns -->
+<div class="pipeline-board">
+    {% for col in stages_data %}
+    <div class="pipeline-col" data-stage="{{ col.code }}">
+        <div class="col-header">
+            <div class="col-title">
+                <span>{{ col.label }}</span>
+                <span class="nav-counter">{{ col.count }}</span>
+            </div>
+            <div class="col-metrics">
+                <span>Total Value</span>
+                <span>£{{ col.total_value|floatformat:0 }}</span>
+            </div>
+        </div>
+
+        <div class="col-cards">
+            {% for opp in col.opportunities %}
+            <div class="opp-card" draggable="true" data-opp-id="{{ opp.id }}">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+                    <span class="opp-brand">{{ opp.client.brand_name }}</span>
+                    {% if opp.gate1_handover.passed %}
+                        <span class="gate-badge pass" style="font-size: 9px; padding: 2px 6px;">G1 ✓</span>
+                    {% elif opp.stage == 'GATE_1_REVIEW' %}
+                        <span class="gate-badge alert" style="font-size: 9px; padding: 2px 6px;">G1 Pending</span>
+                    {% endif %}
+                </div>
+
+                <a href="{% url 'crm:opportunity_detail' opp.id %}" style="text-decoration: none; color: inherit;">
+                    <div class="opp-title">{{ opp.title }}</div>
+                </a>
+
+                <div class="opp-meta">
+                    <span class="meta-pill"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></svg> {{ opp.square_footage }} sq ft</span>
+                    <span class="meta-pill">{{ opp.get_project_type_display|truncatechars:18 }}</span>
+                </div>
+
+                <div class="opp-footer">
+                    <span class="opp-value">£{{ opp.estimated_value|floatformat:0 }}</span>
+                    <div style="display: flex; gap: 4px;">
+                        <a href="{% url 'crm:opportunity_detail' opp.id %}" class="btn btn-outline btn-sm" style="padding: 4px 10px; font-size: 11.5px;">
+                            Inspect Dossier →
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div style="text-align: center; padding: 36px 12px; color: var(--text-muted); font-size: 12px; border: 1px dashed var(--border-subtle); border-radius: var(--radius-sm);">
+                Drop opportunity here
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
